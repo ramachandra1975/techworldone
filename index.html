@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TechWorld</title>
+<style>
+:root{--bg:#3c3c3c;--panel:#2f2f2f;--ink:#f1f1f1;--mut:#b5b5b5;--line:#555;--acc:#8ab4f8;--ok:#81c995;--warn:#fdd663}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,Segoe UI,Roboto,Arial,sans-serif}
+a{color:var(--acc);text-decoration:none}
+.top{display:flex;justify-content:flex-end;gap:18px;padding:16px 24px;font-size:14px}
+.top a{color:var(--ink);cursor:pointer}
+.home{display:flex;flex-direction:column;align-items:center;padding:7vh 16px 40px}
+.logo{font-size:clamp(48px,9vw,88px);font-weight:600;letter-spacing:-2px;margin:0 0 28px}
+.logo b:nth-child(1){color:#8ab4f8}.logo b:nth-child(2){color:#f28b82}.logo b:nth-child(3){color:#fdd663}.logo b:nth-child(4){color:#81c995}
+.logo span{color:#fff}
+.sb{width:min(640px,94vw);display:flex;align-items:center;background:#fff;border-radius:26px;padding:0 8px 0 18px;height:48px}
+.sb input{flex:1;border:0;outline:0;font-size:16px;background:transparent;color:#202124;height:100%}
+.sb button{border:0;background:#e8eaed;color:#202124;border-radius:16px;padding:6px 14px;cursor:pointer;font-size:14px}
+.sc{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-top:34px;max-width:760px}
+.sc div{width:92px;text-align:center;font-size:12.5px;cursor:pointer}
+.sc i{display:flex;width:48px;height:48px;border-radius:50%;background:#2a2a2a;margin:0 auto 8px;align-items:center;justify-content:center;font-style:normal;font-size:20px}
+.sc div:hover i{background:#202020}
+#res{width:min(640px,94vw);margin-top:18px}
+.r{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:8px;cursor:pointer}
+.r small{color:var(--mut)}.r:hover{border-color:var(--acc)}
+.mod{display:none;max-width:980px;margin:0 auto;padding:8px 18px 50px}
+.mod h2{margin:6px 0 4px;font-weight:500}
+.mod p.lead{color:var(--mut);margin-top:0}
+.back{cursor:pointer;color:var(--acc);display:inline-block;margin:6px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+label{display:block;font-size:12.5px;color:var(--mut);margin:8px 0 3px}
+input.f,select,textarea{width:100%;background:#262626;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
+textarea{font-family:Consolas,Menlo,monospace;font-size:13px;min-height:220px;resize:vertical;white-space:pre}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:150px}
+.btn{background:var(--acc);color:#202124;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600;margin:10px 8px 0 0}
+.btn.g{background:#4a4a4a;color:var(--ink)}
+.tag{display:inline-block;font-size:11.5px;border-radius:10px;padding:1px 9px;margin-left:6px}
+.live{background:#1e4620;color:var(--ok)}.srv{background:#4a3b05;color:var(--warn)}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top;font-size:14px}
+.ft{text-align:center;color:var(--mut);font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<div class="top"><a data-go="repo">Repo</a><a data-go="mail">Mail</a><a data-go="road">Roadmap</a></div>
+
+<section id="home" class="home">
+  <h1 class="logo"><b>T</b><b>e</b><b>c</b><b>h</b><span>World</span></h1>
+  <form class="sb" id="sf" autocomplete="off">
+    <span aria-hidden="true">&#128269;</span>&nbsp;
+    <input id="q" placeholder="Search chips, motherboards, peripherals, protocols, or type a URL" aria-label="Search TechWorld">
+    <button type="submit">Search</button>
+  </form>
+  <div id="res"></div>
+  <div class="sc">
+    <div data-go="learn"><i>&#128218;</i>Design Library</div>
+    <div data-go="code"><i>&#128187;</i>Code Generator</div>
+    <div data-go="repo"><i>&#128194;</i>Repo</div>
+    <div data-go="net"><i>&#128274;</i>PPP &amp; VPN</div>
+    <div data-go="mail"><i>&#9993;</i>Mail</div>
+    <div data-go="road"><i>&#128678;</i>Roadmap</div>
+  </div>
+</section>
+
+<section id="learn" class="mod">
+  <span class="back" data-go="home">&larr; TechWorld home</span>
+  <h2>Design Library</h2><p class="lead">Reference notes for chip, board and peripheral design. Use the home search to filter these.</p>
+  <div id="lib"></div>
+</section>
+
+<section id="code" class="mod">
+  <span class="back" data-go="home">&larr; TechWorld home</span>
+  <h2>Code Generator <span class="tag live">live</span></h2>
+  <p class="lead">Parameterised Verilog and config generators that run in your browser. Output is a starting point: simulate and review before use.</p>
+  <div class="card">
+    <div class="row">
+      <div><label>Template</label><select id="tpl">
+        <option value="counter">Up-counter</option>
+        <option value="uart">UART transmitter</option>
+        <option value="regfile">RV32I register file</option>
+        <option value="alu">RV32I ALU</option>
+        <option value="fifo">Synchronous FIFO</option></select></div>
+      <div><label>Width / depth (bits or entries)</label><input class="f" id="p1" type="number" value="8" min="1" max="64"></div>
+      <div><label>Clock Hz (UART)</label><input class="f" id="p2" type="number" value="50000000"></div>
+      <div><label>Baud (UART)</label><input class="f" id="p3" type="number" value="115200"></div>
+    </div>
+    <button class="btn" id="gen">Generate</button>
+    <button class="btn g" id="cp">Copy</button>
+    <button class="btn g" id="tor">Save to Repo</button>
+    <label>Output</label><textarea id="out" spellcheck="false"></textarea>
+  </div>
+</section>
+
+<section id="repo" class="mod">
+  <span class="back" data-go="home">&larr; TechWorld home</span>
+  <h2>Repo <span class="tag live">live, local</span></h2>
+  <p class="lead">GitHub-style files and commit log stored in this browser only. A shared, multi-user Git server is a Phase 2 item (see Roadmap).</p>
+  <div class="card">
+    <div class="row"><div><label>File name</label><input class="f" id="rn" placeholder="uart_tx.v"></div>
+    <div><label>Commit message</label><input class="f" id="rm" placeholder="add UART transmitter"></div></div>
+    <label>Content</label><textarea id="rc" spellcheck="false"></textarea>
+    <button class="btn" id="rs">Commit</button>
+    <button class="btn g" id="rx">Export all (JSON)</button>
+  </div>
+  <div class="card"><b>Files</b><div id="rf"></div></div>
+  <div class="card"><b>Commit log</b><div id="rl"></div></div>
+</section>
+
+<section id="net" class="mod">
+  <span class="back" data-go="home">&larr; TechWorld home</span>
+  <h2>PPP &amp; VPN <span class="tag srv">needs server</span></h2>
+  <p class="lead">This page generates ready-to-use config files. A working tunnel needs a server you run (a small VPS is enough); a static site cannot carry VPN traffic.</p>
+  <div class="card">
+    <div class="row">
+      <div><label>Type</label><select id="nt"><option value="wg">WireGuard VPN (server + peer)</option><option value="ppp">PPP point-to-point (pppd)</option></select></div>
+      <div><label>Server endpoint / serial device</label><input class="f" id="n1" value="vpn.example.com:51820"></div>
+      <div><label>Local IP</label><input class="f" id="n2" value="10.8.0.1"></div>
+      <div><label>Remote / peer IP</label><input class="f" id="n3" value="10.8.0.2"></div>
+    </div>
+    <button class="btn" id="ng">Generate</button><button class="btn g" id="nc">Copy</button>
+    <textarea id="no" spellcheck="false"></textarea>
+  </div>
+</section>
+
+<section id="mail" class="mod">
+  <span class="back" data-go="home">&larr; TechWorld home</span>
+  <h2>Mail <span class="tag srv">needs domain</span></h2>
+  <p class="lead">Addresses ending in @techworld.com need the domain registered plus a mail service. Until then you can reserve handles here (kept in this browser) so the list is ready for day one.</p>
+  <div class="card">
+    <label>Handle</label>
+    <div class="row"><input class="f" id="mh" placeholder="yourname"><button class="btn" id="mr" style="flex:0 0 auto">Reserve</button></div>
+    <div id="ml"></div>
+  </div>
+</section>
+
+<section id="road" class="mod">
+  <span class="back" data-go="home">&larr; TechWorld home</span>
+  <h2>Roadmap</h2><p class="lead">What works today and what each next step needs.</p>
+  <div class="card"><table>
+    <tr><th>Feature</th><th>Status</th><th>What it takes</th></tr>
+    <tr><td>Portal, search, design library</td><td><span class="tag live">live</span></td><td>This file on the Vercel subdomain</td></tr>
+    <tr><td>Code generation (Verilog, configs)</td><td><span class="tag live">live</span></td><td>Templates now; add more over time</td></tr>
+    <tr><td>Repo with commits</td><td><span class="tag live">local</span></td><td>Shared version: self-hosted Forgejo or Gitea</td></tr>
+    <tr><td>Accounts and sign-in</td><td><span class="tag srv">phase 2</span></td><td>Auth backend (Supabase, Keycloak or similar)</td></tr>
+    <tr><td>VPN</td><td><span class="tag srv">phase 2</span></td><td>WireGuard on a VPS; Headscale for many users</td></tr>
+    <tr><td>PPP</td><td><span class="tag srv">phase 2</span></td><td>pppd on Linux hosts; most new links use WireGuard instead</td></tr>
+    <tr><td>@techworld.com email</td><td><span class="tag srv">phase 2</span></td><td>Register domain, then a mail host (Zoho, Fastmail or self-hosted Mailcow)</td></tr>
+    <tr><td>AI assistant for design</td><td><span class="tag srv">phase 2</span></td><td>Backend proxy holding an API key; never put keys in the page</td></tr>
+  </table></div>
+</section>
+
+<div class="ft">TechWorld &middot; a Cultural Musings project</div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var LIB=[
+{t:"RISC-V RV32I core",d:"Open ISA with 40 base integer instructions; a good first CPU for FPGA or ASIC study.",k:"chip cpu riscv rv32i fpga"},
+{t:"RTL to GDSII flow",d:"Verilog, synthesis (Yosys), place and route (OpenROAD), signoff; open flows exist for sky130.",k:"chip asic rtl synthesis yosys openroad"},
+{t:"FPGA prototyping",d:"Test logic on iCE40, ECP5 or Artix boards before committing to silicon.",k:"chip fpga prototype"},
+{t:"Motherboard layout basics",d:"Stackup, controlled-impedance traces, length-matched DDR lanes, power planes and decoupling.",k:"motherboard pcb layout ddr stackup"},
+{t:"Power delivery and BMS",d:"Buck regulators, 3S/4S battery packs, cell balancing and protection.",k:"motherboard power battery bms"},
+{t:"PCI Express and USB",d:"Differential pairs, AC coupling, ESD protection and connector footprints.",k:"peripherals pcie usb"},
+{t:"Peripheral buses",d:"UART, SPI, I2C: speeds, wiring and when to use each.",k:"peripherals uart spi i2c bus"},
+{t:"Display, keyboard and storage",d:"HDMI/eDP basics, matrix keyboard scanning, NVMe and SD interfaces.",k:"peripherals display keyboard storage nvme"},
+{t:"PPP and WireGuard",d:"Point-to-point links and modern VPN tunnels; how each is configured.",k:"network ppp vpn wireguard tunnel"},
+{t:"Git workflow for hardware",d:"Version RTL, schematics and BOMs together; branch per design revision.",k:"repo git version hardware"},
+{t:"EDA tools",d:"KiCad for boards, Icarus Verilog and Verilator for simulation, GTKWave for waveforms.",k:"tools kicad verilator icarus eda"}];
+function renderLib(list){$("lib").innerHTML=list.map(function(x){return '<div class="card"><b>'+x.t+'</b><br><span style="color:var(--mut)">'+x.d+'</span></div>'}).join("")}
+renderLib(LIB);
+var mods=["home","learn","code","repo","net","mail","road"];
+function go(n){mods.forEach(function(m){$(m).style.display=(m===n)?(m==="home"?"flex":"block"):"none"});window.scrollTo(0,0)}
+go("home");
+document.addEventListener("click",function(e){var t=e.target.closest("[data-go]");if(t){go(t.getAttribute("data-go"))}});
+$("sf").addEventListener("submit",function(e){
+ e.preventDefault();var q=$("q").value.trim();var box=$("res");box.innerHTML="";if(!q)return;
+ if(/^(https?:\/\/|[\w-]+\.[a-z]{2,}(\/|$))/i.test(q)){var u=/^https?:/i.test(q)?q:"https://"+q;window.open(u,"_blank","noopener");return}
+ var w=q.toLowerCase().split(/\s+/);
+ var hit=LIB.filter(function(x){var s=(x.t+" "+x.d+" "+x.k).toLowerCase();return w.every(function(z){return s.indexOf(z)>-1})});
+ if(!hit.length){box.innerHTML='<div class="r">No match in the TechWorld library. <small>Try "uart", "fpga" or "vpn".</small></div>';return}
+ box.innerHTML=hit.map(function(x,i){return '<div class="r" data-i="'+i+'"><b>'+x.t+'</b><br><small>'+x.d+'</small></div>'}).join("");
+ box.onclick=function(){renderLib(hit);go("learn")};
+});
+function W(n){return Math.max(1,Math.min(64,parseInt(n,10)||8))}
+var T={
+counter:function(w){return "module counter #(parameter W="+w+")(\n  input  wire clk, rst, en,\n  output reg  ["+(w-1)+":0] q\n);\n  always @(posedge clk) begin\n    if (rst) q <= 0;\n    else if (en) q <= q + 1'b1;\n  end\nendmodule\n"},
+uart:function(w,f,b){var c=Math.round(f/b);return "// UART TX 8N1, "+b+" baud at "+f+" Hz\nmodule uart_tx #(parameter CLKS="+c+")(\n  input  wire clk, start,\n  input  wire [7:0] data,\n  output reg  tx = 1'b1,\n  output wire busy\n);\n  reg [15:0] cnt = 0; reg [3:0] bit = 0; reg [9:0] sh = 10'h3FF; reg run = 0;\n  assign busy = run;\n  always @(posedge clk) begin\n    if (!run) begin\n      if (start) begin sh <= {1'b1,data,1'b0}; run <= 1; cnt <= 0; bit <= 0; end\n    end else begin\n      tx <= sh[0];\n      if (cnt == CLKS-1) begin\n        cnt <= 0; sh <= {1'b1,sh[9:1]};\n        if (bit == 9) run <= 0; else bit <= bit + 1;\n      end else cnt <= cnt + 1;\n    end\n  end\nendmodule\n"},
+regfile:function(){return "// RV32I register file: 2 read ports, 1 write port, x0 hard-wired to zero\nmodule regfile(\n  input  wire clk, we,\n  input  wire [4:0] ra1, ra2, wa,\n  input  wire [31:0] wd,\n  output wire [31:0] rd1, rd2\n);\n  reg [31:0] r [1:31];\n  assign rd1 = (ra1==0) ? 32'b0 : r[ra1];\n  assign rd2 = (ra2==0) ? 32'b0 : r[ra2];\n  always @(posedge clk) if (we && wa!=0) r[wa] <= wd;\nendmodule\n"},
+alu:function(){return "// RV32I ALU (op encodes funct3 plus alt bit for SUB/SRA)\nmodule alu(\n  input  wire [31:0] a, b,\n  input  wire [2:0]  f3,\n  input  wire        alt,\n  output reg  [31:0] y\n);\n  always @* case (f3)\n    3'b000: y = alt ? a - b : a + b;\n    3'b001: y = a << b[4:0];\n    3'b010: y = ($signed(a) < $signed(b)) ? 32'd1 : 32'd0;\n    3'b011: y = (a < b) ? 32'd1 : 32'd0;\n    3'b100: y = a ^ b;\n    3'b101: y = alt ? ($signed(a) >>> b[4:0]) : (a >> b[4:0]);\n    3'b110: y = a | b;\n    3'b111: y = a & b;\n  endcase\nendmodule\n"},
+fifo:function(w){var d=Math.max(2,w);var a=Math.max(1,Math.ceil(Math.log(d)/Math.log(2)));return "// Synchronous FIFO, depth "+(1<<a)+", 8-bit data\nmodule fifo(\n  input  wire clk, rst, push, pop,\n  input  wire [7:0] din,\n  output wire [7:0] dout,\n  output wire full, empty\n);\n  localparam A="+a+";\n  reg [7:0] m [0:(1<<A)-1];\n  reg [A:0] wp = 0, rp = 0;\n  assign empty = (wp == rp);\n  assign full  = (wp[A-1:0] == rp[A-1:0]) && (wp[A] != rp[A]);\n  assign dout  = m[rp[A-1:0]];\n  always @(posedge clk) begin\n    if (rst) begin wp <= 0; rp <= 0; end\n    else begin\n      if (push && !full) begin m[wp[A-1:0]] <= din; wp <= wp + 1; end\n      if (pop && !empty) rp <= rp + 1;\n    end\n  end\nendmodule\n"}};
+var NAMES={counter:"counter.v",uart:"uart_tx.v",regfile:"regfile.v",alu:"alu.v",fifo:"fifo.v"};
+function gen(){var k=$("tpl").value;$("out").value=T[k](W($("p1").value),parseInt($("p2").value,10)||50000000,parseInt($("p3").value,10)||115200)}
+$("gen").onclick=gen;gen();
+function copy(el){el.select();try{document.execCommand("copy")}catch(e){}}
+$("cp").onclick=function(){copy($("out"))};
+$("tor").onclick=function(){$("rn").value=NAMES[$("tpl").value];$("rc").value=$("out").value;$("rm").value="add "+NAMES[$("tpl").value];go("repo")};
+function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var files=load("tw_files",{}),log=load("tw_log",[]);
+function drawRepo(){
+ var ks=Object.keys(files);
+ $("rf").innerHTML=ks.length?ks.map(function(k){return '<div class="r" data-open="'+esc(k)+'">'+esc(k)+' <small>('+files[k].length+' chars)</small> <a data-del="'+esc(k)+'" style="float:right">delete</a></div>'}).join(""):'<p style="color:var(--mut)">No files yet.</p>';
+ $("rl").innerHTML=log.length?log.slice().reverse().map(function(l){return '<div style="padding:4px 0;border-bottom:1px solid var(--line)">'+esc(l.m)+' <small style="color:var(--mut)">&middot; '+esc(l.f)+' &middot; '+esc(l.t)+'</small></div>'}).join(""):'<p style="color:var(--mut)">No commits yet.</p>';
+}
+$("rf").addEventListener("click",function(e){
+ var d=e.target.closest("[data-del]");
+ if(d){var k=d.getAttribute("data-del");delete files[k];log.push({m:"delete "+k,f:k,t:new Date().toLocaleString()});save("tw_files",files);save("tw_log",log);drawRepo();return}
+ var o=e.target.closest("[data-open]");if(o){var n=o.getAttribute("data-open");$("rn").value=n;$("rc").value=files[n]}
+});
+$("rs").onclick=function(){var n=$("rn").value.trim();if(!n)return;files[n]=$("rc").value;log.push({m:$("rm").value.trim()||"update "+n,f:n,t:new Date().toLocaleString()});save("tw_files",files);save("tw_log",log);drawRepo()};
+$("rx").onclick=function(){$("rc").value=JSON.stringify({files:files,log:log},null,2);$("rn").value="techworld-export.json"};
+drawRepo();
+function net(){
+ var t=$("nt").value,e=$("n1").value,l=$("n2").value,r=$("n3").value;
+ if(t==="wg"){
+  $("no").value="# ---- Server: /etc/wireguard/wg0.conf ----\n[Interface]\nAddress = "+l+"/24\nListenPort = 51820\nPrivateKey = <run: wg genkey>\n\n[Peer]\nPublicKey = <peer public key>\nAllowedIPs = "+r+"/32\n\n# ---- Peer: wg0.conf ----\n[Interface]\nAddress = "+r+"/24\nPrivateKey = <run: wg genkey>\n\n[Peer]\nPublicKey = <server public key>\nEndpoint = "+e+"\nAllowedIPs = "+l+"/32\nPersistentKeepalive = 25\n\n# Public key from private: echo PRIVATE | wg pubkey\n# Start: wg-quick up wg0\n";
+ }else{
+  var dev=/^\/dev\//.test(e)?e:"/dev/ttyS0";
+  $("no").value="# pppd over a serial link. Run on the host side:\n# pppd "+dev+" 115200 "+l+":"+r+" local noauth nodetach debug\n\n# /etc/ppp/options.ttyS0\n"+dev+"\n115200\n"+l+":"+r+"\nlocal\nnoauth\ncrtscts\nlock\npersist\n\n# Same options on the other end with the two IPs swapped.\n# Add 'auth' and entries in /etc/ppp/chap-secrets when both sides must authenticate.\n";
+ }
+}
+$("ng").onclick=net;net();
+$("nc").onclick=function(){copy($("no"))};
+var hs=load("tw_handles",[]);
+function drawMail(){$("ml").innerHTML=hs.length?hs.map(function(h){return '<div class="r">'+esc(h)+'@techworld.com <small>reserved locally</small></div>'}).join(""):'<p style="color:var(--mut)">No handles reserved yet.</p>'}
+$("mr").onclick=function(){var h=$("mh").value.trim().toLowerCase();if(!/^[a-z0-9._-]{3,30}$/.test(h)){$("ml").innerHTML='<div class="r">Use 3 to 30 letters, digits, dot, dash or underscore.</div>';return}
+ if(hs.indexOf(h)<0){hs.push(h);save("tw_handles",hs)}$("mh").value="";drawMail()};
+drawMail();
+})();
+</script>
+</body>
+</html>
