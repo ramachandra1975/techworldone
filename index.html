@@ -1759,7 +1759,7 @@ APPS['m-www']={title:'Cultural Musings Home',icon:'globe',w:980,h:640,render(b){
 ORDER.push('m-www');
 })();
 </script>
-  <style id="cmw-css">
+<style id="cmw-css">
 #cmw-btn{position:fixed;right:18px;bottom:18px;z-index:2147483000;display:flex;align-items:center;gap:8px;padding:11px 16px;background:#0f2240;color:#e2c98a;border:1px solid #c5a059;border-radius:30px;font:700 12px/1 Montserrat,Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 #cmw-btn:hover{background:#c5a059;color:#0f2240}
 #cmw-win{position:fixed;z-index:2147483001;right:18px;bottom:70px;width:min(960px,calc(100vw - 36px));height:min(640px,calc(100vh - 100px));display:none;flex-direction:column;background:#fff;border:1px solid #c5a059;box-shadow:0 18px 60px rgba(0,0,0,.4)}
@@ -1786,6 +1786,44 @@ ORDER.push('m-www');
   document.getElementById('cmw-btn').onclick=function(){w.classList.contains('open')?w.classList.remove('open'):open();};
   document.getElementById('cmw-x').onclick=function(){w.classList.remove('open');};
   document.getElementById('cmw-max').onclick=function(){w.classList.toggle('max');};
+})();
+</script>
+<style id="cmw-pos2">
+#cmw-btn{position:fixed!important;top:14px!important;left:16px;right:auto!important;bottom:auto!important;padding:8px 14px!important;font-size:11px!important}
+#cmw-win{top:56px!important;left:16px!important;right:auto!important;bottom:auto!important;
+  height:min(640px,calc(100vh - 56px - 60px))!important}
+#cmw-win.max{top:0!important;left:0!important;right:0!important;bottom:48px!important;width:auto!important;height:auto!important}
+</style>
+<script id="cmw-pos-js">
+(function(){
+  function findCustomize(){
+    var found=null;
+    document.querySelectorAll('button,a,div,span').forEach(function(e){
+      if(e.id==='cmw-btn'||e.closest('#cmw-win'))return;
+      var t=(e.textContent||'').trim();
+      if(t.length<40&&/customize\s*techworld/i.test(t))found=e;
+    });
+    return found&&(found.closest('button,a,[role=button]')||found);
+  }
+  function place(){
+    var c=findCustomize(),b=document.getElementById('cmw-btn'),left=16;
+    if(c){
+      var s=c.style;
+      s.setProperty('position','fixed','important');
+      s.setProperty('top','14px','important');
+      s.setProperty('left','16px','important');
+      s.setProperty('right','auto','important');
+      s.setProperty('bottom','auto','important');
+      s.setProperty('margin','0','important');
+      s.setProperty('transform','none','important');
+      s.setProperty('z-index','2147482999','important');
+      left=16+c.getBoundingClientRect().width+10;
+    }
+    if(b)b.style.setProperty('left',left+'px','important');
+  }
+  place();
+  setInterval(place,800);
+  window.addEventListener('resize',place);
 })();
 </script>
 </body>
