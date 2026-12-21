@@ -30,7 +30,11 @@ svg.i{stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke
 .wall{background:radial-gradient(ellipse at 18% 12%,#7cc4ff 0,transparent 42%),radial-gradient(ellipse at 88% 85%,#2a5bd7 0,transparent 52%),linear-gradient(135deg,#0a3d91,#0b1e4a 72%)}
 body.wp-night .wall{background:radial-gradient(ellipse at 25% 18%,#4a4fa8 0,transparent 48%),linear-gradient(135deg,#14173a,#05060f)}
 body.wp-forest .wall{background:radial-gradient(ellipse at 20% 15%,#7ddc9a 0,transparent 45%),linear-gradient(135deg,#0b6b4a,#06261c 75%)}
-.wmark{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(46vmin,430px);height:min(46vmin,430px);opacity:.2;filter:drop-shadow(0 0 40px #5cc8ff99);pointer-events:none}
+.wmark::after{content:'';position:absolute;inset:-7%;border-radius:50%;border:2px solid rgba(92,200,255,.45);border-top-color:transparent;border-left-color:transparent;animation:wmSpin 16s linear infinite}
+@keyframes wmSpin{to{transform:rotate(360deg)}}
+@keyframes wmFloat{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.15;filter:drop-shadow(0 0 28px #5cc8ff77)}50%{transform:translate(-50%,-54%) scale(1.05);opacity:.3;filter:drop-shadow(0 0 60px #5cc8ffcc)}}
+@media(prefers-reduced-motion:reduce){.wmark,.wmark::after{animation:none!important}}
+.wmark{animation:wmFloat 8s ease-in-out infinite;position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(46vmin,430px);height:min(46vmin,430px);opacity:.2;filter:drop-shadow(0 0 40px #5cc8ff99);pointer-events:none}
 #intro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:55;padding:16px}
 .icard{position:relative;background:color-mix(in srgb,var(--panel) 93%,transparent);backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:14px;width:min(940px,100%);max-height:94vh;display:flex;flex-direction:column;color:var(--txt);box-shadow:0 20px 60px #0007}
 .icard>header{display:flex;gap:14px;align-items:center;padding:16px 22px 8px;flex-wrap:wrap}
@@ -1204,7 +1208,6 @@ if(window.__twWM)return;window.__twWM=1;
 const st=document.createElement('style');
 st.textContent=`
 #desk{overflow:clip!important}
-#icons{left:12px!important}
 #twmark{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .tw-intro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;animation:twFade 4.2s ease forwards}
 @keyframes twFade{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}
@@ -1216,7 +1219,7 @@ st.textContent=`
 @keyframes twLetter{from{opacity:0;transform:translateY(24px) scale(.8);filter:blur(10px)}to{opacity:1;transform:none;filter:blur(0)}}
 .tw-sub{color:#cfe3ff;letter-spacing:.06em;opacity:0;animation:twIn 1s 1.6s ease forwards}
 @keyframes twIn{to{opacity:1}}
-.tw-corner{position:absolute;right:22px;bottom:64px;text-align:right;opacity:0;animation:twIn 1.2s 3.4s ease forwards}
+.tw-corner{position:absolute;left:22px;top:16px;text-align:left;opacity:0;animation:twIn 1.2s 3.4s ease forwards}
 .tw-corner span{display:block;font-size:30px;font-weight:600;letter-spacing:.08em;
  background:linear-gradient(100deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,.28) 40%,rgba(92,200,255,.95) 50%,rgba(255,255,255,.28) 60%,rgba(255,255,255,.28) 100%);
  background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:twShimmer 5s linear infinite}
@@ -1263,8 +1266,12 @@ st.textContent=`
 .twn-sc button{width:96px;background:none;border:0;color:inherit;font-size:12.5px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px}
 .twn-sc i{display:flex;width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.28);align-items:center;justify-content:center;font-style:normal;font-size:20px}
 .twn-sc button:hover i{background:rgba(0,0,0,.45)}
-.twn-cust{position:absolute;right:16px;bottom:14px;background:#0b57d0;color:#fff;border:0;border-radius:20px;padding:9px 18px;font-size:13px}
-.twn-panel{position:absolute;right:16px;bottom:60px;width:min(340px,92vw);max-height:70%;overflow:auto;background:#fff;color:#202124;border-radius:14px;padding:16px;box-shadow:0 12px 40px #0008}
+#desk #icons{left:50%;right:auto;top:46vh;bottom:56px;transform:translateX(-50%);width:min(840px,94vw);display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:4px;grid-template-rows:none;overflow-y:auto;z-index:26;opacity:0;animation:twIn 1s 4.2s ease forwards}
+#desk #icons .dico{width:92px;flex:none;cursor:pointer}
+#twnt{pointer-events:none}
+#twnt .twn-sb,#twnt .twn-sc button,#twnt .twn-r,#twnt .twn-cust,#twnt .twn-panel,#twnt .twn-top a,#twnt .twn-top span{pointer-events:auto}
+.twn-cust{position:absolute;left:16px;bottom:14px;background:#0b57d0;color:#fff;border:0;border-radius:20px;padding:9px 18px;font-size:13px}
+.twn-panel{position:absolute;right:16px;top:58px;width:min(340px,92vw);max-height:70%;overflow:auto;background:#fff;color:#202124;border-radius:14px;padding:16px;box-shadow:0 12px 40px #0008}
 .twn-panel h3{margin:0 0 10px;font-size:16px}.twn-panel label{display:block;font-size:12.5px;color:#555;margin:10px 0 4px}
 .twn-sw{display:flex;gap:8px;flex-wrap:wrap}.twn-sw button{width:34px;height:34px;border-radius:50%;border:2px solid #ccc;padding:0}.twn-sw button.on{border-color:#0b57d0;box-shadow:0 0 0 2px #0b57d055}
 .twn-panel .row{display:flex;gap:8px;align-items:center;margin:6px 0}.twn-panel select{width:100%;padding:6px;border-radius:8px;border:1px solid #bbb}
@@ -1284,27 +1291,30 @@ function apply(){
   if(!ov)return;const t=cfg(),b=BG[t.bg]||BG.grey;
   ov.style.background=b[0]||'';ov.style.setProperty('--twc',b[1]);
 }
+function placeIcons(){const ic=document.getElementById('icons'),mid=ov&&ov.querySelector('.twn-mid');
+  if(ic&&mid&&!ov.hidden)ic.style.top=Math.round(mid.getBoundingClientRect().bottom+22)+'px'}
+addEventListener('resize',placeIcons);
 function draw(){
   const t=cfg();if(!ov)return;
   const apps=ORDER.filter(id=>APPS[id]);
   const name=(typeof S!=='undefined'&&S)?S.name:'';
   ov.innerHTML=
-   '<div class="twn-top"><span style="opacity:.7;font-size:13px">'+esc(name)+'</span><a data-a="desk">Desktop</a><a data-a="out">Sign out</a></div>'+
-   '<div class="twn-mid"><h1 class="twn-logo"><b>T</b><b>e</b><b>c</b><b>h</b>World</h1>'+
-   '<form class="twn-sb" id="twn-f" autocomplete="off"><span aria-hidden="true">&#128269;</span><input id="twn-q" placeholder="Search chips, boards, peripherals, protocols, the web, or type a URL" aria-label="Search"><button type="submit">Search</button></form><div id="twn-res"></div>'+
-   (t.show?'<div class="twn-sc">'+apps.map(id=>'<button data-app="'+id+'"><i>'+ico(APPS[id].icon,22)+'</i>'+esc(APPS[id].title)+'</button>').join('')+
+   '<div class="twn-top"><span style="opacity:.7;font-size:13px">'+esc(name)+'</span><a data-a="cust">&#9998; Customize</a><a data-a="desk">Desktop</a><a data-a="out">Sign out</a></div>'+
+   '<div class="twn-mid">'+
+   '<form class="twn-sb" id="twn-f" autocomplete="off"><span aria-hidden="true">&#128269;</span><input id="twn-q" placeholder="Search the library, the web, or type a URL" aria-label="Search"><button type="submit">Search</button></form><div id="twn-res"></div><h1 class="twn-logo" style="margin:30px 0 0"><b>T</b><b>e</b><b>c</b><b>h</b>World</h1>'+
+   (t.show?'<div class="twn-sc">'+
      t.sc.map((s,k)=>'<button data-url="'+k+'"><i>'+esc((s.n[0]||'?').toUpperCase())+'</i>'+esc(s.n)+'</button>').join('')+
      '<button data-a="add"><i>+</i>Add shortcut</button></div>':'')+'</div>'+
-   '<button class="twn-cust" data-a="cust">&#9998; Customize TechWorld</button>'+
+   
    (panelOpen?panelHtml():'');
-  apply();
+  apply();placeIcons();
 }
 function panelHtml(){
   const t=cfg();
   return '<div class="twn-panel"><h3>Customize TechWorld</h3><label>Background</label><div class="twn-sw">'+
    Object.keys(BG).map(k=>'<button title="'+BG[k][2]+'" data-bg="'+k+'" class="'+(t.bg===k?'on':'')+'" style="background:'+(BG[k][0]||'linear-gradient(135deg,#7cc4ff,#0a3d91)')+'"></button>').join('')+'</div>'+
    '<label>Search engine</label><select id="twn-e">'+Object.keys(ENGINES).map(k=>'<option value="'+k+'"'+(k===db.settings.engine?' selected':'')+'>'+ENGINES[k][0]+'</option>').join('')+'</select>'+
-   '<div class="row"><input type="checkbox" id="twn-s"'+(t.show?' checked':'')+'><label for="twn-s" style="margin:0">Show shortcuts</label></div>'+
+   '<div class="row"><input type="checkbox" id="twn-s"'+(t.show?' checked':'')+'><label for="twn-s" style="margin:0">Show my web shortcuts</label></div>'+
    '<div class="row"><input type="checkbox" id="twn-l"'+(t.onLogin?' checked':'')+'><label for="twn-l" style="margin:0">Open this home page after sign-in</label></div>'+
    (t.sc.length?'<label>Your shortcuts</label>'+t.sc.map((s,k)=>'<div class="row"><span>'+esc(s.n)+'</span><button class="rm" data-rm="'+k+'">Remove</button></div>').join(''):'')+
    '<button class="done" data-a="done">Done</button></div>';
@@ -1339,7 +1349,7 @@ function build(){
         hit=L.filter(x=>{const t=(x.t+' '+x.d+' '+x.k).toLowerCase();return w.every(z=>t.includes(z))});
       ov.querySelector('#twn-res').innerHTML=
         (hit.length?hit.map(x=>'<div class="twn-r" data-a="lib"><b>'+esc(x.t)+'</b><small>'+esc(x.d)+'</small></div>').join(''):'<div class="twn-r" style="cursor:default">No match in the TechWorld library.<small>Try "uart", "fpga" or "vpn".</small></div>')+
-        '<div class="twn-r" data-a="web"><b>Search the web for &ldquo;'+esc(v)+'&rdquo;</b><small>Opens in a new tab using your chosen search engine</small></div>'});
+        '<div class="twn-r" data-a="web"><b>Search the web for &ldquo;'+esc(v)+'&rdquo;</b><small>Opens in a new tab using your chosen search engine</small></div>';placeIcons()});
     ov.addEventListener('change',e=>{const t=cfg(),i=e.target.id;
       if(i==='twn-s'){t.show=e.target.checked;save();draw()}
       else if(i==='twn-l'){t.onLogin=e.target.checked;save()}
@@ -1355,7 +1365,7 @@ function addHomeBtn(){
   const b=document.createElement('button');b.id='twhome';b.className='tb';b.title='TechWorld Home';b.innerHTML=ico('globe',22);
   b.onclick=()=>{introTok++;build()};c.insertBefore(b,sb.nextSibling);
 }
-const _start=start;start=function(n,r){_start(n,r);addHomeBtn();const tok=++introTok;if(ov)ov.hidden=true;
+const _start=start;start=function(n,r){_start(n,r);addHomeBtn();const tok=++introTok;if(ov)ov.hidden=true;{const ic=document.getElementById('icons');if(ic){ic.style.animation='none';void ic.offsetHeight;ic.style.animation=''}}
   /* let the logo animation and watermark play on the bare desktop first, then show the home page */
   if(cfg().onLogin)setTimeout(()=>{if(S&&tok===introTok)build()},4400)};
 const _out=signOut;signOut=function(){if(ov){ov.remove();ov=null}_out()};
@@ -1534,296 +1544,6 @@ APPS.recorder={title:'Recorder',icon:'record',w:800,h:700,render(b,w){return rec
 APPS.camera={title:'Camera',icon:'video',w:800,h:700,render(b,w){return recorder(b,w,'camera')}};
 const at=ORDER.indexOf('recorder');if(!ORDER.includes('camera'))ORDER.splice(at<0?ORDER.length:at+1,0,'camera');
 console.log('TechWorld recorder and camera loaded.',typeof APPS.camera);
-})();
-</script>
-  <!-- TechWorld enhancements: paste this whole block just before </body>, after your last script -->
-<style>
-#desk #icons{width:min(960px,96vw);gap:6px 8px;scrollbar-width:thin;padding-bottom:8px;bottom:62px}
-#desk #icons .dico{width:100px;min-height:92px;justify-content:flex-start;border-radius:14px;line-height:1.25;transition:transform .15s,background .15s}
-#desk #icons .dico:hover,#desk #icons .dico:focus-visible{transform:translateY(-3px);background:#ffffff1f;border-color:#ffffff40}
-.dico svg.i,.ptile svg.i{width:48px;height:48px;padding:11px;border-radius:15px;color:#fff;background:linear-gradient(145deg,color-mix(in srgb,var(--c) 75%,#fff),var(--c));box-shadow:0 6px 16px #0005,inset 0 1px 0 #fff6}
-.twg{flex-basis:100%;grid-column:1/-1;display:flex;align-items:center;gap:12px;margin:8px 0 2px;font-size:13px;font-weight:600}
-#icons .twg{color:#fff;text-shadow:0 1px 4px #000}
-.twg::before,.twg::after{content:'';flex:1;height:1px;background:currentColor;opacity:.3}
-.twn-mid{padding-top:2vh}
-#twnt .twn-logo{font-size:clamp(40px,6vw,64px);margin-top:16px!important}
-.twn-sb{height:52px;box-shadow:0 8px 30px #0006}.twn-sb:focus-within{box-shadow:0 0 0 3px #5cc8ff,0 8px 30px #0006}
-#task{left:10px;right:10px;bottom:6px;height:50px;border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px #0005}
-#wins{inset:0 0 62px 0}#start{bottom:66px;border-radius:20px}#pop{bottom:64px}
-.tb{transition:transform .15s}.tb:hover{transform:translateY(-3px)}
-.win{border-radius:14px;box-shadow:0 24px 60px #0007;animation:twOpen .18s ease-out}
-.wh{height:40px}.wb button{height:40px}
-@keyframes twOpen{from{opacity:0;transform:scale(.96)}}
-.card,.dcard{border-radius:14px}
-.wbody.twmod{display:flex;flex-direction:column;padding:0 0 14px}
-.twmod .row{padding:6px 10px}.twmod .row span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.twmod iframe{flex:1;width:100%;border:0;background:#fff}
-@media(prefers-reduced-motion:reduce){.win,.tb,#desk #icons .dico{animation:none;transition:none}}
-</style>
-<script>
-(function(){
-if(window.__twEn)return;window.__twEn=1;
-Object.assign(IC,{
- cube:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
- lens:'<circle cx="10" cy="10" r="6"/><path d="M21 21l-6.5-6.5M7 8.5h6M10 8.5V13"/>',
- mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
- temple:'<path d="M3 21h18M5 21v-8M19 21v-8M9 21v-8M15 21v-8M3 11l9-7 9 7z"/>'
-});
-const MODS=[
- ['m-vista','VistaraXR','vistaraxr','cube'],['m-vista1','VistaraXR One','vistaraxrone','cube'],
- ['m-lens','Sanskrit Lens','sanskritlens','lens'],['m-rec','Recording Studio','recordingstudio','mic'],
- ['m-res','Resolution Studio','resolutionstudio','monitor'],['m-her','Heritage','heritage','temple'],
- ['m-office','Office Studio','officestudio','file'],['m-index2','Index Two','indextwo','globe'],
- ['m-vault','Vault','culturalmusingsvault','lock'],['m-index','Cultural Musings','index','globe']];
-MODS.forEach(([id,title,sub,icon])=>{
- const url='https://'+sub+'.culturalmusings.com/';
- APPS[id]={title,icon,w:980,h:640,render(b){
-  b.classList.add('twmod');
-  b.innerHTML='<div class="row"><span class="mut">'+url+'</span><button data-r>Reload</button><button data-t>Open in new tab</button></div><iframe title="'+title+'" allow="microphone; camera; display-capture; fullscreen; clipboard-write; xr-spatial-tracking" src="'+url+'"></iframe>';
-  b.querySelector('[data-r]').onclick=()=>{b.querySelector('iframe').src=url};
-  b.querySelector('[data-t]').onclick=()=>window.open(url,'_blank','noopener');
- }};
- if(!ORDER.includes(id))ORDER.push(id);
-});
-const COL={files:'#e09b16',search:'#1a73e8',designer:'#7b4fd6',board:'#0f8a6a',display:'#0c84a8',security:'#2e8b3e',recorder:'#d93a3a',camera:'#c2407a',usb:'#5b6b82',health:'#d9661f',settings:'#56606d',studio:'#3f51b5',
- 'm-vista':'#6d3fd1','m-vista1':'#8e44ad','m-lens':'#b5541c','m-rec':'#c0304a','m-res':'#1565c0','m-her':'#a8741a','m-office':'#1f7a4d','m-index2':'#00798c','m-vault':'#44506b','m-index':'#8c2f39'};
-function dress(){
- [['#icons','.dico'],['#start .pgrid','.ptile']].forEach(([box,item])=>{
-  const c=document.querySelector(box);if(!c)return;
-  c.querySelectorAll('.twg').forEach(e=>e.remove());
-  c.querySelectorAll(item).forEach(x=>x.style.setProperty('--c',COL[x.dataset.a]||'#1d5bff'));
-  const head=(id,text)=>{const first=c.querySelector('[data-a="'+id+'"]');if(!first)return;const h=document.createElement('div');h.className='twg';h.textContent=text;c.insertBefore(h,first)};
-  head(ORDER[0],'TechWorld');head(MODS[0][0],'Cultural Musings');
- });
-}
-const _render=renderDesk;renderDesk=function(){_render();dress()};
-/* bring a module window forward when someone clicks inside it */
-addEventListener('blur',()=>setTimeout(()=>{const f=document.activeElement;if(!f||f.tagName!=='IFRAME')return;
- for(const id in wins)if(wins[id].el.contains(f))focusWin(id)},0));
-if(S)renderDesk();
-})();
-</script>
-<!-- TechWorld Start menu + desktop icons: paste just before </body>, after all other blocks -->
-<style>
-#desk #icons{left:12px;top:12px!important;bottom:62px;right:auto;width:auto;max-width:calc(100vw - 24px);transform:none;display:grid;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,96px);grid-auto-columns:100px;gap:4px;overflow:auto;opacity:1;animation:none}
-#desk #icons .dico{width:100px;cursor:pointer}
-#desk #icons .twg{display:none}
-#desk:has(#twnt:not([hidden])) #icons{display:none}
-.tw-corner{left:auto!important;right:22px;text-align:right!important}
-#tcenter{left:8px;transform:none}
-#startbtn{width:auto;gap:8px;padding:0 14px;font-weight:600;background:var(--panel2)}
-#startbtn i{display:none}
-#start{left:10px;transform:none;bottom:66px;width:min(520px,calc(100vw - 20px));max-height:calc(100vh - 84px)}
-#start .pgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px}
-#start .ptile{flex-direction:row;gap:10px;padding:5px 8px;font-size:13px;text-align:left}
-#start .ptile svg.i{width:34px;height:34px;padding:7px;border-radius:10px;flex:none}
-#start .twg{grid-column:1/-1}
-</style>
-<script>
-(function(){
-if(window.__twSM)return;window.__twSM=1;
-const MODS=[['m-vista','VistaraXR','vistaraxr'],['m-vista1','VistaraXR One','vistaraxrone'],['m-lens','Sanskrit Lens','sanskritlens'],['m-rec','Recording Studio','recordingstudio'],['m-res','Resolution Studio','resolutionstudio'],['m-her','Heritage','heritage'],['m-office','Office Studio','officestudio'],['m-index2','Index Two','indextwo'],['m-vault','Vault','culturalmusingsvault'],['m-index','Cultural Musings','index']];
-MODS.forEach(([id,title,sub])=>{
- if(!APPS[id]){const url='https://'+sub+'.culturalmusings.com/';
-  APPS[id]={title,icon:'globe',w:980,h:640,render(b){
-   b.style.cssText='display:flex;flex-direction:column;padding:0 0 14px';
-   b.innerHTML='<div class="row" style="padding:6px"><button>Open in new tab</button></div><iframe title="'+title+'" allow="microphone; camera; display-capture; fullscreen; clipboard-write" style="flex:1;border:0;background:#fff" src="'+url+'"></iframe>';
-   b.querySelector('button').onclick=()=>window.open(url,'_blank','noopener');
-  }};}
- if(!ORDER.includes(id))ORDER.push(id);
-});
-/* show the search home before the desktop; Customize can still turn it off */
-if(!db.twHomeFirst){(db.tw||(db.tw={})).onLogin=true;db.twHomeFirst=true;save()}
-const _render=renderDesk;
-renderDesk=function(){
- _render();
- const sb=document.getElementById('startbtn');
- sb.innerHTML='<span style="width:22px;height:22px;display:block">'+logo()+'</span>Start';
- const grid=document.querySelector('#start .pgrid'),input=document.getElementById('ssearch');
- grid.querySelectorAll('.twg').forEach(e=>e.remove());
- const head=(id,text)=>{const f=grid.querySelector('[data-a="'+id+'"]');if(!f)return;const h=document.createElement('div');h.className='twg';h.textContent=text;grid.insertBefore(h,f)};
- head(ORDER[0],'TechWorld');head(MODS[0][0],'Cultural Musings');
- input.placeholder='Type an app name, or press Enter to search the web';
- const search=input.onkeydown;
- input.oninput=()=>{const q=input.value.trim().toLowerCase();
-  grid.querySelectorAll('.ptile').forEach(t=>t.hidden=!t.textContent.toLowerCase().includes(q));
-  grid.querySelectorAll('.twg').forEach(h=>h.hidden=!!q)};
- input.onkeydown=e=>{
-  const hits=[...grid.querySelectorAll('.ptile:not([hidden])')];
-  if(e.key==='Enter'&&input.value.trim()&&hits.length){hits[0].click();input.value='';input.oninput()}
-  else search(e)};
-};
-if(S)renderDesk();
-})();
-</script>
-<!-- TechWorld welcome + voice guide: paste just before </body>, after all other blocks -->
-<style>
-#twv{position:fixed;inset:0;z-index:190;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px;background:radial-gradient(ellipse at 50% 0,#22356b,#0a1027 75%);color:#fff}
-#twv header{display:flex;align-items:center;gap:22px;max-width:900px}
-#twv header svg{width:120px;flex:none}
-#twv h1{font:700 clamp(24px,3.4vw,38px)/1.2 Georgia,serif;margin:0 0 8px}
-#twv header b{color:#ffd978;letter-spacing:.05em}
-#twv .row{justify-content:center}
-#twv .row button{background:#ffffff14;color:#fff;border-color:#c9b37a88;border-radius:20px}
-#twv .tip{background:#ffd978;color:#231a00;border-radius:8px;padding:8px 16px;text-align:center}
-#twv form{background:#fff;color:#1c2140;border-radius:14px;padding:22px;width:min(560px,100%);display:grid;gap:8px;box-shadow:0 20px 50px #0008}
-#twv h2{font:700 20px Georgia,serif;margin:0}
-#twv label{font-weight:600;font-size:13px}
-#twv input,#twv select{background:#fff;color:#1c2140;border-color:#b9c0d8;padding:10px 12px;width:100%}
-#twv .go{background:#b00000;border-color:#b00000;color:#fff;font-weight:600;padding:10px 20px}
-#twv .skip{background:#e6e8f5;border-color:#e6e8f5;color:#1c2140;padding:10px 20px}
-#twv form .row{justify-content:flex-start;margin-top:6px}
-#desk #twnt{bottom:62px}
-#twv .first{background:#ffd978;border-color:#ffd978;color:#231a00;font-size:18px;font-weight:700;padding:14px 28px;border-radius:30px}
-#twsay{position:fixed;right:12px;bottom:64px;z-index:45;border-radius:20px}
-</style>
-<script>
-(function(){
-if(window.__twV)return;window.__twV=1;
-const synth=window.speechSynthesis;
-let voiceOn=true,musicOn=true,last='',pad=null,unlocked=false;
-function say(text){
- last=text;if(!synth||!voiceOn||!unlocked)return;
- synth.cancel();
- const u=new SpeechSynthesisUtterance(text),v=synth.getVoices();
- u.voice=v.find(x=>x.lang==='en-IN')||v.find(x=>x.lang.startsWith('en'))||null;
- u.rate=.95;u.volume=Math.min(1,db.settings.volume/100+.3);
- if(!db.settings.volume)u.volume=0;
- synth.speak(u)}
-function music(on){
- if(pad){pad.g.disconnect();pad.o.forEach(o=>o.stop());pad=null}
- if(!on||!unlocked)return;
- try{const a=audio(),g=a.createGain();g.gain.value=gainFor(db.settings.volume)*.12;g.connect(a.destination);
-  pad={g,o:[196,246.94,293.66].map(f=>{const o=a.createOscillator();o.frequency.value=f;o.connect(g);o.start();return o})}}catch(e){}}
-
-const WELCOME='Welcome to TechWorld. Step one, type your name. Step two, choose what you want to do today. Then press Continue. Or press Skip for now.';
-const PICK=[['designer','Design a computer'],['board','Plan a motherboard'],['studio','Write code or design a chip'],['files','Manage my files'],['security','Check my security'],['recorder','Record screen or camera'],['m-office','Office work'],['m-lens','Read Sanskrit text'],['m-rec','Record audio'],['m-her','Explore heritage']].filter(p=>APPS[p[0]]);
-let want='',who='';
-
-const el=document.createElement('div');el.id='twv';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Welcome to TechWorld');
-el.innerHTML=`<header>
-<svg viewBox="0 0 100 130" aria-hidden="true"><path d="M12 130q4-55 38-55t38 55z" fill="#2f57c4"/><circle cx="50" cy="55" r="23" fill="#f4c9a0"/><path d="M27 62q3 45 23 45t23-45q-23 16-46 0z" fill="#f4f4f4"/><path d="M22 42q28-12 56 0L56 2z" fill="#4b2fa8"/><circle cx="41" cy="52" r="6" fill="none" stroke="#333" stroke-width="2"/><circle cx="59" cy="52" r="6" fill="none" stroke="#333" stroke-width="2"/><path d="M47 52h6" stroke="#333" stroke-width="2"/><circle cx="50" cy="27" r="4" fill="#ffd23c"/></svg>
-<div><h1>Welcome to the world of TechWorld innovation</h1><b>Cultural Musings TechWorld</b></div></header>
-<div class="row"><button data-v="voice">Voice: on</button><button data-v="music">Soothing music: on</button><button data-v="mute">Mute all</button><button data-v="again">Hear it again</button></div>
-<div class="tip">Press Hear instructions to start the voice and music. Your browser keeps sound off until you do.</div>
-<form><h2>Welcome! Who are we creating with?</h2><span>Tell me your name and what you would like to do.</span>
-<label for="twv-n">Your name</label><input id="twv-n" maxlength="40" placeholder="Type your name">
-<label for="twv-p">Your purpose today</label><select id="twv-p"><option value="">Choose what you want to do</option>${PICK.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('')}</select>
-<div class="row"><button class="go">Continue</button><button type="button" class="skip">Skip for now</button></div></form>`;
-document.body.appendChild(el);
-const q=s=>el.querySelector(s);
-const first=document.createElement('button');first.type='button';first.className='first';first.textContent='Hear instructions';
-el.prepend(first);first.onclick=()=>{unlock();voiceOn=true;labels();say(WELCOME)};first.focus();
-
-function labels(){q('[data-v=voice]').textContent='Voice: '+(voiceOn?'on':'off');q('[data-v=music]').textContent='Soothing music: '+(musicOn?'on':'off')}
-function unlock(){if(unlocked)return;unlocked=true;q('.tip').hidden=true;music(musicOn);say(last||WELCOME)}
-last=WELCOME;
-el.addEventListener('click',unlock);el.addEventListener('keydown',unlock);
-el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
- unlock();const k=b.dataset.v;
- if(k==='voice'){voiceOn=!voiceOn;if(voiceOn)say(last);else synth&&synth.cancel()}
- else if(k==='music'){musicOn=!musicOn;music(musicOn)}
- else if(k==='mute'){voiceOn=musicOn=false;synth&&synth.cancel();music(false)}
- else{voiceOn=true;say(WELCOME)}
- labels()});
-q('#twv-n').onfocus=()=>say('Type your name here.');
-q('#twv-p').onfocus=()=>say('Choose what you want to do, then press Continue.');
-function close(){
- el.remove();music(false);
- const b=document.createElement('button');b.id='twsay';b.textContent='Hear instructions';
- b.onclick=()=>{unlocked=true;voiceOn=true;say(last)};document.body.appendChild(b);
- say((who?'Thank you, '+who+'. ':'')+'Now sign in. Choose your account and enter your password, or choose Guest. If you see the introduction first, press Continue to sign in.')}
-q('form').onsubmit=e=>{e.preventDefault();unlock();who=q('#twv-n').value.trim();want=q('#twv-p').value;close()};
-q('.skip').onclick=close;
-
-const _login=showLogin;showLogin=function(){_login();if(!document.getElementById('twv'))say('Sign in by choosing your account and entering your password. For a visit without a password, choose Guest.')};
-const DESK='You are on the desktop. Click any icon to open it, or press Start to search all apps. To leave, open Start and press Sign out.';
-function openWanted(){if(want&&APPS[want]){const id=want;want='';setTimeout(()=>{if(S)openApp(id)},300)}}
-const _start=start;start=function(n,r){_start(n,r);
- const home=db.tw&&db.tw.onLogin&&document.getElementById('twhome');
- if(home){home.click();say('You are signed in. This is the search home page. Type in the box to search, or press Desktop at the top right to reach your apps.')}
- else{say(DESK);openWanted()}};
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#twnt [data-a=desk]')){say(DESK);openWanted()}},true);
-const _open=openApp;openApp=function(id){_open(id);const A=APPS[id];if(A)say(A.title+' is open. Drag the top bar to move it. Use the buttons at the top right to minimise, maximise or close.')};
-})();
-<script>
-(function(){
-if(APPS['m-www'])return;
-const url='https://www.culturalmusings.com/';
-APPS['m-www']={title:'Cultural Musings Home',icon:'globe',w:980,h:640,render(b){
-  b.classList.add('twmod');
-  b.innerHTML='<div class="row"><span class="mut">'+url+'</span><button>Open in new tab</button></div>'+
-    '<iframe title="Cultural Musings Home" src="'+url+'"></iframe>';
-  b.querySelector('button').onclick=()=>window.open(url,'_blank','noopener');
-}};
-ORDER.push('m-www');
-})();
-</script>
-<style id="cmw-css">
-#cmw-btn{position:fixed;right:18px;bottom:18px;z-index:2147483000;display:flex;align-items:center;gap:8px;padding:11px 16px;background:#0f2240;color:#e2c98a;border:1px solid #c5a059;border-radius:30px;font:700 12px/1 Montserrat,Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3)}
-#cmw-btn:hover{background:#c5a059;color:#0f2240}
-#cmw-win{position:fixed;z-index:2147483001;right:18px;bottom:70px;width:min(960px,calc(100vw - 36px));height:min(640px,calc(100vh - 100px));display:none;flex-direction:column;background:#fff;border:1px solid #c5a059;box-shadow:0 18px 60px rgba(0,0,0,.4)}
-#cmw-win.open{display:flex}
-#cmw-win.max{inset:0;width:auto;height:auto;right:0;bottom:0}
-#cmw-bar{display:flex;align-items:center;gap:10px;padding:0 6px 0 14px;height:38px;flex:none;background:linear-gradient(135deg,#0f2240,#1a365d);color:#e2c98a;font:700 11px Montserrat,Arial,sans-serif;letter-spacing:2px;text-transform:uppercase}
-#cmw-bar span{flex:1}
-#cmw-bar a,#cmw-bar button{color:#e2c98a;background:none;border:0;cursor:pointer;font:inherit;letter-spacing:1px;text-decoration:none;padding:8px 10px}
-#cmw-bar a:hover,#cmw-bar button:hover{background:rgba(197,160,89,.25)}
-#cmw-frame{flex:1;width:100%;border:0;background:#fff}
-</style>
-<button id="cmw-btn" type="button" aria-label="Open Cultural Musings">Cultural Musings</button>
-<div id="cmw-win" role="dialog" aria-label="Cultural Musings">
-  <div id="cmw-bar"><span>www.culturalmusings.com</span>
-    <a href="https://www.culturalmusings.com" target="_blank" rel="noopener">Open in new tab ↗</a>
-    <button type="button" id="cmw-max" aria-label="Maximise">▢</button>
-    <button type="button" id="cmw-x" aria-label="Close">✕</button></div>
-  <iframe id="cmw-frame" title="Cultural Musings" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-</div>
-<script id="cmw-js">
-(function(){
-  var w=document.getElementById('cmw-win'),f=document.getElementById('cmw-frame');
-  function open(){w.classList.add('open');if(!f.src)f.src='https://www.culturalmusings.com';}
-  document.getElementById('cmw-btn').onclick=function(){w.classList.contains('open')?w.classList.remove('open'):open();};
-  document.getElementById('cmw-x').onclick=function(){w.classList.remove('open');};
-  document.getElementById('cmw-max').onclick=function(){w.classList.toggle('max');};
-})();
-</script>
-<style id="cmw-pos2">
-#cmw-btn{position:fixed!important;top:14px!important;left:16px;right:auto!important;bottom:auto!important;padding:8px 14px!important;font-size:11px!important}
-#cmw-win{top:56px!important;left:16px!important;right:auto!important;bottom:auto!important;
-  height:min(640px,calc(100vh - 56px - 60px))!important}
-#cmw-win.max{top:0!important;left:0!important;right:0!important;bottom:48px!important;width:auto!important;height:auto!important}
-</style>
-<script id="cmw-pos-js">
-(function(){
-  function findCustomize(){
-    var found=null;
-    document.querySelectorAll('button,a,div,span').forEach(function(e){
-      if(e.id==='cmw-btn'||e.closest('#cmw-win'))return;
-      var t=(e.textContent||'').trim();
-      if(t.length<40&&/customize\s*techworld/i.test(t))found=e;
-    });
-    return found&&(found.closest('button,a,[role=button]')||found);
-  }
-  function place(){
-    var c=findCustomize(),b=document.getElementById('cmw-btn'),left=16;
-    if(c){
-      var s=c.style;
-      s.setProperty('position','fixed','important');
-      s.setProperty('top','14px','important');
-      s.setProperty('left','16px','important');
-      s.setProperty('right','auto','important');
-      s.setProperty('bottom','auto','important');
-      s.setProperty('margin','0','important');
-      s.setProperty('transform','none','important');
-      s.setProperty('z-index','2147482999','important');
-      left=16+c.getBoundingClientRect().width+10;
-    }
-    if(b)b.style.setProperty('left',left+'px','important');
-  }
-  place();
-  setInterval(place,800);
-  window.addEventListener('resize',place);
 })();
 </script>
 </body>
