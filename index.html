@@ -1536,5 +1536,218 @@ const at=ORDER.indexOf('recorder');if(!ORDER.includes('camera'))ORDER.splice(at<
 console.log('TechWorld recorder and camera loaded.',typeof APPS.camera);
 })();
 </script>
+  <!-- TechWorld enhancements: paste this whole block just before </body>, after your last script -->
+<style>
+#desk #icons{width:min(960px,96vw);gap:6px 8px;scrollbar-width:thin;padding-bottom:8px;bottom:62px}
+#desk #icons .dico{width:100px;min-height:92px;justify-content:flex-start;border-radius:14px;line-height:1.25;transition:transform .15s,background .15s}
+#desk #icons .dico:hover,#desk #icons .dico:focus-visible{transform:translateY(-3px);background:#ffffff1f;border-color:#ffffff40}
+.dico svg.i,.ptile svg.i{width:48px;height:48px;padding:11px;border-radius:15px;color:#fff;background:linear-gradient(145deg,color-mix(in srgb,var(--c) 75%,#fff),var(--c));box-shadow:0 6px 16px #0005,inset 0 1px 0 #fff6}
+.twg{flex-basis:100%;grid-column:1/-1;display:flex;align-items:center;gap:12px;margin:8px 0 2px;font-size:13px;font-weight:600}
+#icons .twg{color:#fff;text-shadow:0 1px 4px #000}
+.twg::before,.twg::after{content:'';flex:1;height:1px;background:currentColor;opacity:.3}
+.twn-mid{padding-top:2vh}
+#twnt .twn-logo{font-size:clamp(40px,6vw,64px);margin-top:16px!important}
+.twn-sb{height:52px;box-shadow:0 8px 30px #0006}.twn-sb:focus-within{box-shadow:0 0 0 3px #5cc8ff,0 8px 30px #0006}
+#task{left:10px;right:10px;bottom:6px;height:50px;border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px #0005}
+#wins{inset:0 0 62px 0}#start{bottom:66px;border-radius:20px}#pop{bottom:64px}
+.tb{transition:transform .15s}.tb:hover{transform:translateY(-3px)}
+.win{border-radius:14px;box-shadow:0 24px 60px #0007;animation:twOpen .18s ease-out}
+.wh{height:40px}.wb button{height:40px}
+@keyframes twOpen{from{opacity:0;transform:scale(.96)}}
+.card,.dcard{border-radius:14px}
+.wbody.twmod{display:flex;flex-direction:column;padding:0 0 14px}
+.twmod .row{padding:6px 10px}.twmod .row span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.twmod iframe{flex:1;width:100%;border:0;background:#fff}
+@media(prefers-reduced-motion:reduce){.win,.tb,#desk #icons .dico{animation:none;transition:none}}
+</style>
+<script>
+(function(){
+if(window.__twEn)return;window.__twEn=1;
+Object.assign(IC,{
+ cube:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+ lens:'<circle cx="10" cy="10" r="6"/><path d="M21 21l-6.5-6.5M7 8.5h6M10 8.5V13"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+ temple:'<path d="M3 21h18M5 21v-8M19 21v-8M9 21v-8M15 21v-8M3 11l9-7 9 7z"/>'
+});
+const MODS=[
+ ['m-vista','VistaraXR','vistaraxr','cube'],['m-vista1','VistaraXR One','vistaraxrone','cube'],
+ ['m-lens','Sanskrit Lens','sanskritlense','lens'],['m-rec','Recording Studio','recordingstudio','mic'],
+ ['m-res','Resolution Studio','resolutionstudio','monitor'],['m-her','Heritage','heritage','temple'],
+ ['m-office','Office Studio','officestudio','file'],['m-index2','Index Two','indextwo','globe'],
+ ['m-vault','Vault','culturalmusingsvault','lock'],['m-index','Cultural Musings','index','globe']];
+MODS.forEach(([id,title,sub,icon])=>{
+ const url='https://'+sub+'.culturalmusings.com/';
+ APPS[id]={title,icon,w:980,h:640,render(b){
+  b.classList.add('twmod');
+  b.innerHTML='<div class="row"><span class="mut">'+url+'</span><button data-r>Reload</button><button data-t>Open in new tab</button></div><iframe title="'+title+'" allow="microphone; camera; display-capture; fullscreen; clipboard-write; xr-spatial-tracking" src="'+url+'"></iframe>';
+  b.querySelector('[data-r]').onclick=()=>{b.querySelector('iframe').src=url};
+  b.querySelector('[data-t]').onclick=()=>window.open(url,'_blank','noopener');
+ }};
+ if(!ORDER.includes(id))ORDER.push(id);
+});
+const COL={files:'#e09b16',search:'#1a73e8',designer:'#7b4fd6',board:'#0f8a6a',display:'#0c84a8',security:'#2e8b3e',recorder:'#d93a3a',camera:'#c2407a',usb:'#5b6b82',health:'#d9661f',settings:'#56606d',studio:'#3f51b5',
+ 'm-vista':'#6d3fd1','m-vista1':'#8e44ad','m-lens':'#b5541c','m-rec':'#c0304a','m-res':'#1565c0','m-her':'#a8741a','m-office':'#1f7a4d','m-index2':'#00798c','m-vault':'#44506b','m-index':'#8c2f39'};
+function dress(){
+ [['#icons','.dico'],['#start .pgrid','.ptile']].forEach(([box,item])=>{
+  const c=document.querySelector(box);if(!c)return;
+  c.querySelectorAll('.twg').forEach(e=>e.remove());
+  c.querySelectorAll(item).forEach(x=>x.style.setProperty('--c',COL[x.dataset.a]||'#1d5bff'));
+  const head=(id,text)=>{const first=c.querySelector('[data-a="'+id+'"]');if(!first)return;const h=document.createElement('div');h.className='twg';h.textContent=text;c.insertBefore(h,first)};
+  head(ORDER[0],'TechWorld');head(MODS[0][0],'Cultural Musings');
+ });
+}
+const _render=renderDesk;renderDesk=function(){_render();dress()};
+/* bring a module window forward when someone clicks inside it */
+addEventListener('blur',()=>setTimeout(()=>{const f=document.activeElement;if(!f||f.tagName!=='IFRAME')return;
+ for(const id in wins)if(wins[id].el.contains(f))focusWin(id)},0));
+if(S)renderDesk();
+})();
+</script>
+<!-- TechWorld Start menu + desktop icons: paste just before </body>, after all other blocks -->
+<style>
+#desk #icons{left:12px;top:12px!important;bottom:62px;right:auto;width:auto;max-width:calc(100vw - 24px);transform:none;display:grid;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,96px);grid-auto-columns:100px;gap:4px;overflow:auto;opacity:1;animation:none}
+#desk #icons .dico{width:100px;cursor:pointer}
+#desk #icons .twg{display:none}
+#desk:has(#twnt:not([hidden])) #icons{display:none}
+.tw-corner{left:auto!important;right:22px;text-align:right!important}
+#tcenter{left:8px;transform:none}
+#startbtn{width:auto;gap:8px;padding:0 14px;font-weight:600;background:var(--panel2)}
+#startbtn i{display:none}
+#start{left:10px;transform:none;bottom:66px;width:min(520px,calc(100vw - 20px));max-height:calc(100vh - 84px)}
+#start .pgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px}
+#start .ptile{flex-direction:row;gap:10px;padding:5px 8px;font-size:13px;text-align:left}
+#start .ptile svg.i{width:34px;height:34px;padding:7px;border-radius:10px;flex:none}
+#start .twg{grid-column:1/-1}
+</style>
+<script>
+(function(){
+if(window.__twSM)return;window.__twSM=1;
+const MODS=[['m-vista','VistaraXR','vistaraxr'],['m-vista1','VistaraXR One','vistaraxrone'],['m-lens','Sanskrit Lens','sanskritlense'],['m-rec','Recording Studio','recordingstudio'],['m-res','Resolution Studio','resolutionstudio'],['m-her','Heritage','heritage'],['m-office','Office Studio','officestudio'],['m-index2','Index Two','indextwo'],['m-vault','Vault','culturalmusingsvault'],['m-index','Cultural Musings','index']];
+MODS.forEach(([id,title,sub])=>{
+ if(!APPS[id]){const url='https://'+sub+'.culturalmusings.com/';
+  APPS[id]={title,icon:'globe',w:980,h:640,render(b){
+   b.style.cssText='display:flex;flex-direction:column;padding:0 0 14px';
+   b.innerHTML='<div class="row" style="padding:6px"><button>Open in new tab</button></div><iframe title="'+title+'" allow="microphone; camera; display-capture; fullscreen; clipboard-write" style="flex:1;border:0;background:#fff" src="'+url+'"></iframe>';
+   b.querySelector('button').onclick=()=>window.open(url,'_blank','noopener');
+  }};}
+ if(!ORDER.includes(id))ORDER.push(id);
+});
+/* show the search home before the desktop; Customize can still turn it off */
+if(!db.twHomeFirst){(db.tw||(db.tw={})).onLogin=true;db.twHomeFirst=true;save()}
+const _render=renderDesk;
+renderDesk=function(){
+ _render();
+ const sb=document.getElementById('startbtn');
+ sb.innerHTML='<span style="width:22px;height:22px;display:block">'+logo()+'</span>Start';
+ const grid=document.querySelector('#start .pgrid'),input=document.getElementById('ssearch');
+ grid.querySelectorAll('.twg').forEach(e=>e.remove());
+ const head=(id,text)=>{const f=grid.querySelector('[data-a="'+id+'"]');if(!f)return;const h=document.createElement('div');h.className='twg';h.textContent=text;grid.insertBefore(h,f)};
+ head(ORDER[0],'TechWorld');head(MODS[0][0],'Cultural Musings');
+ input.placeholder='Type an app name, or press Enter to search the web';
+ const search=input.onkeydown;
+ input.oninput=()=>{const q=input.value.trim().toLowerCase();
+  grid.querySelectorAll('.ptile').forEach(t=>t.hidden=!t.textContent.toLowerCase().includes(q));
+  grid.querySelectorAll('.twg').forEach(h=>h.hidden=!!q)};
+ input.onkeydown=e=>{
+  const hits=[...grid.querySelectorAll('.ptile:not([hidden])')];
+  if(e.key==='Enter'&&input.value.trim()&&hits.length){hits[0].click();input.value='';input.oninput()}
+  else search(e)};
+};
+if(S)renderDesk();
+})();
+</script>
+<!-- TechWorld welcome + voice guide: paste just before </body>, after all other blocks -->
+<style>
+#twv{position:fixed;inset:0;z-index:190;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px;background:radial-gradient(ellipse at 50% 0,#22356b,#0a1027 75%);color:#fff}
+#twv header{display:flex;align-items:center;gap:22px;max-width:900px}
+#twv header svg{width:120px;flex:none}
+#twv h1{font:700 clamp(24px,3.4vw,38px)/1.2 Georgia,serif;margin:0 0 8px}
+#twv header b{color:#ffd978;letter-spacing:.05em}
+#twv .row{justify-content:center}
+#twv .row button{background:#ffffff14;color:#fff;border-color:#c9b37a88;border-radius:20px}
+#twv .tip{background:#ffd978;color:#231a00;border-radius:8px;padding:8px 16px;text-align:center}
+#twv form{background:#fff;color:#1c2140;border-radius:14px;padding:22px;width:min(560px,100%);display:grid;gap:8px;box-shadow:0 20px 50px #0008}
+#twv h2{font:700 20px Georgia,serif;margin:0}
+#twv label{font-weight:600;font-size:13px}
+#twv input,#twv select{background:#fff;color:#1c2140;border-color:#b9c0d8;padding:10px 12px;width:100%}
+#twv .go{background:#b00000;border-color:#b00000;color:#fff;font-weight:600;padding:10px 20px}
+#twv .skip{background:#e6e8f5;border-color:#e6e8f5;color:#1c2140;padding:10px 20px}
+#twv form .row{justify-content:flex-start;margin-top:6px}
+#desk #twnt{bottom:62px}
+#twv .first{background:#ffd978;border-color:#ffd978;color:#231a00;font-size:18px;font-weight:700;padding:14px 28px;border-radius:30px}
+#twsay{position:fixed;right:12px;bottom:64px;z-index:45;border-radius:20px}
+</style>
+<script>
+(function(){
+if(window.__twV)return;window.__twV=1;
+const synth=window.speechSynthesis;
+let voiceOn=true,musicOn=true,last='',pad=null,unlocked=false;
+function say(text){
+ last=text;if(!synth||!voiceOn||!unlocked)return;
+ synth.cancel();
+ const u=new SpeechSynthesisUtterance(text),v=synth.getVoices();
+ u.voice=v.find(x=>x.lang==='en-IN')||v.find(x=>x.lang.startsWith('en'))||null;
+ u.rate=.95;u.volume=Math.min(1,db.settings.volume/100+.3);
+ if(!db.settings.volume)u.volume=0;
+ synth.speak(u)}
+function music(on){
+ if(pad){pad.g.disconnect();pad.o.forEach(o=>o.stop());pad=null}
+ if(!on||!unlocked)return;
+ try{const a=audio(),g=a.createGain();g.gain.value=gainFor(db.settings.volume)*.12;g.connect(a.destination);
+  pad={g,o:[196,246.94,293.66].map(f=>{const o=a.createOscillator();o.frequency.value=f;o.connect(g);o.start();return o})}}catch(e){}}
+
+const WELCOME='Welcome to TechWorld. Step one, type your name. Step two, choose what you want to do today. Then press Continue. Or press Skip for now.';
+const PICK=[['designer','Design a computer'],['board','Plan a motherboard'],['studio','Write code or design a chip'],['files','Manage my files'],['security','Check my security'],['recorder','Record screen or camera'],['m-office','Office work'],['m-lens','Read Sanskrit text'],['m-rec','Record audio'],['m-her','Explore heritage']].filter(p=>APPS[p[0]]);
+let want='',who='';
+
+const el=document.createElement('div');el.id='twv';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Welcome to TechWorld');
+el.innerHTML=`<header>
+<svg viewBox="0 0 100 130" aria-hidden="true"><path d="M12 130q4-55 38-55t38 55z" fill="#2f57c4"/><circle cx="50" cy="55" r="23" fill="#f4c9a0"/><path d="M27 62q3 45 23 45t23-45q-23 16-46 0z" fill="#f4f4f4"/><path d="M22 42q28-12 56 0L56 2z" fill="#4b2fa8"/><circle cx="41" cy="52" r="6" fill="none" stroke="#333" stroke-width="2"/><circle cx="59" cy="52" r="6" fill="none" stroke="#333" stroke-width="2"/><path d="M47 52h6" stroke="#333" stroke-width="2"/><circle cx="50" cy="27" r="4" fill="#ffd23c"/></svg>
+<div><h1>Welcome to the world of TechWorld innovation</h1><b>Cultural Musings TechWorld</b></div></header>
+<div class="row"><button data-v="voice">Voice: on</button><button data-v="music">Soothing music: on</button><button data-v="mute">Mute all</button><button data-v="again">Hear it again</button></div>
+<div class="tip">Press Hear instructions to start the voice and music. Your browser keeps sound off until you do.</div>
+<form><h2>Welcome! Who are we creating with?</h2><span>Tell me your name and what you would like to do.</span>
+<label for="twv-n">Your name</label><input id="twv-n" maxlength="40" placeholder="Type your name">
+<label for="twv-p">Your purpose today</label><select id="twv-p"><option value="">Choose what you want to do</option>${PICK.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('')}</select>
+<div class="row"><button class="go">Continue</button><button type="button" class="skip">Skip for now</button></div></form>`;
+document.body.appendChild(el);
+const q=s=>el.querySelector(s);
+const first=document.createElement('button');first.type='button';first.className='first';first.textContent='Hear instructions';
+el.prepend(first);first.onclick=()=>{unlock();voiceOn=true;labels();say(WELCOME)};first.focus();
+
+function labels(){q('[data-v=voice]').textContent='Voice: '+(voiceOn?'on':'off');q('[data-v=music]').textContent='Soothing music: '+(musicOn?'on':'off')}
+function unlock(){if(unlocked)return;unlocked=true;q('.tip').hidden=true;music(musicOn);say(last||WELCOME)}
+last=WELCOME;
+el.addEventListener('click',unlock);el.addEventListener('keydown',unlock);
+el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
+ unlock();const k=b.dataset.v;
+ if(k==='voice'){voiceOn=!voiceOn;if(voiceOn)say(last);else synth&&synth.cancel()}
+ else if(k==='music'){musicOn=!musicOn;music(musicOn)}
+ else if(k==='mute'){voiceOn=musicOn=false;synth&&synth.cancel();music(false)}
+ else{voiceOn=true;say(WELCOME)}
+ labels()});
+q('#twv-n').onfocus=()=>say('Type your name here.');
+q('#twv-p').onfocus=()=>say('Choose what you want to do, then press Continue.');
+function close(){
+ el.remove();music(false);
+ const b=document.createElement('button');b.id='twsay';b.textContent='Hear instructions';
+ b.onclick=()=>{unlocked=true;voiceOn=true;say(last)};document.body.appendChild(b);
+ say((who?'Thank you, '+who+'. ':'')+'Now sign in. Choose your account and enter your password, or choose Guest. If you see the introduction first, press Continue to sign in.')}
+q('form').onsubmit=e=>{e.preventDefault();unlock();who=q('#twv-n').value.trim();want=q('#twv-p').value;close()};
+q('.skip').onclick=close;
+
+const _login=showLogin;showLogin=function(){_login();if(!document.getElementById('twv'))say('Sign in by choosing your account and entering your password. For a visit without a password, choose Guest.')};
+const DESK='You are on the desktop. Click any icon to open it, or press Start to search all apps. To leave, open Start and press Sign out.';
+function openWanted(){if(want&&APPS[want]){const id=want;want='';setTimeout(()=>{if(S)openApp(id)},300)}}
+const _start=start;start=function(n,r){_start(n,r);
+ const home=db.tw&&db.tw.onLogin&&document.getElementById('twhome');
+ if(home){home.click();say('You are signed in. This is the search home page. Type in the box to search, or press Desktop at the top right to reach your apps.')}
+ else{say(DESK);openWanted()}};
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#twnt [data-a=desk]')){say(DESK);openWanted()}},true);
+const _open=openApp;openApp=function(id){_open(id);const A=APPS[id];if(A)say(A.title+' is open. Drag the top bar to move it. Use the buttons at the top right to minimise, maximise or close.')};
+})();
+</script>
+</body>
+</html>
 </body>
 </html>
