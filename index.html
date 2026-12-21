@@ -1746,8 +1746,18 @@ const _start=start;start=function(n,r){_start(n,r);
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#twnt [data-a=desk]')){say(DESK);openWanted()}},true);
 const _open=openApp;openApp=function(id){_open(id);const A=APPS[id];if(A)say(A.title+' is open. Drag the top bar to move it. Use the buttons at the top right to minimise, maximise or close.')};
 })();
+<script>
+(function(){
+if(APPS['m-www'])return;
+const url='https://www.culturalmusings.com/';
+APPS['m-www']={title:'Cultural Musings Home',icon:'globe',w:980,h:640,render(b){
+  b.classList.add('twmod');
+  b.innerHTML='<div class="row"><span class="mut">'+url+'</span><button>Open in new tab</button></div>'+
+    '<iframe title="Cultural Musings Home" src="'+url+'"></iframe>';
+  b.querySelector('button').onclick=()=>window.open(url,'_blank','noopener');
+}};
+ORDER.push('m-www');
+})();
 </script>
-</body>
-</html>
 </body>
 </html>
