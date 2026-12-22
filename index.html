@@ -1826,5 +1826,82 @@ view.querySelector('button').onclick=()=>view.style.display='none';
 })();
 </script>
 <!-- TECHWORLD DESKTOP END -->
+  <!-- HERITAGE MODULE START -->
+<script>
+(()=>{
+const sec=document.createElement('section');sec.id='heritage';
+document.querySelector('main').insertBefore(sec,document.getElementById('snippet-slot'));
+document.getElementById('nav').insertAdjacentHTML('beforeend','<button role="tab" data-tab="heritage">Heritage &amp; AI</button>');
+const card=(title,source,limit,body)=>`<div class="card" style="margin-bottom:12px"><h3>${title}</h3><p>${source}</p>${body}<p class="mut">Limit: ${limit}</p></div>`;
+sec.innerHTML='<h2>Heritage and AI</h2><p>Parallels between older ideas and present practice. They are not evidence that AI existed in ancient times. The examples are illustrations, not field results.</p>'+
+card('1. Pattern and binary','Piṅgala studied verse as patterns of light and heavy syllables.','Counting patterns is not machine learning.',
+ '<label>Syllables (1 to 8)<input data-h1 type="number" min="1" max="8" value="3"></label><pre data-o1></pre>')+
+card('2. Rules to words','Pāṇini described Sanskrit with compact rules. This toy shows the idea only; it is not his rule system.','It handles one verb in the present tense.',
+ '<label>How many are reading?<select data-h2><option value="ति">One</option><option value="तः">Two</option><option value="न्ति">Three or more</option></select></label><pre data-o2></pre>')+
+card('3. Reason check','The Nyāya Sūtras set out five steps: claim, reason, example, application, conclusion.','A complete argument can still be false. Check the facts.',
+ ['Claim: this field needs water','Reason: because its soil is dry','Example: dry soil has stressed crops before, as in last season’s log','Application: this soil reads dry today','Conclusion: so irrigate and record the result'].map(t=>`<label>${t.split(':')[0]}<input data-h3 placeholder="${t}"></label>`).join('')+'<p data-o3></p>')+
+card('4. AI conduct','In the “da” story (5.2), the lessons are self-control, giving and compassion. Applying them to AI is our reading.','Ticking boxes does not make a system safe.',
+ ['Restraint: a person can stop the system','Giving: the people who supply data benefit','Compassion: possible harm has been checked'].map(t=>`<label><input type="checkbox" data-h4 style="width:auto"> ${t}</label>`).join('')+'<p data-o4></p>')+
+card('5. Earth care','The Pṛthivī Sūkta asks that what is dug from the earth may grow again.','The hymn inspires the goal; measurement must come from present-day methods.',
+ '<label>Water drawn (litres)<input data-h5="take" type="number" min="0"></label><label>Water returned by recharge (litres)<input data-h5="back" type="number" min="0"></label><p data-o5></p>');
+const q=s=>sec.querySelector(s),all=s=>[...sec.querySelectorAll(s)];
+function run(){
+ const n=Math.min(8,Math.max(1,parseInt(q('[data-h1]').value)||1));
+ const pats=Array.from({length:2**n},(_,i)=>i.toString(2).padStart(n,'0').replace(/0/g,'L').replace(/1/g,'G'));
+ q('[data-o1]').textContent=`${pats.length} patterns\n${pats.join('  ')}`;
+ q('[data-o2]').textContent='पठ् + अ + '+q('[data-h2]').value+' → पठ'+q('[data-h2]').value;
+ const missing=all('[data-h3]').filter(x=>!x.value.trim()).length;
+ q('[data-o3]').textContent=missing?`${missing} step(s) missing.`:'All five steps are filled. Now test the evidence.';
+ const open=all('[data-h4]').filter(x=>!x.checked).length;
+ q('[data-o4]').textContent=open?`${open} check(s) still open.`:'All three recorded. Verify each in practice.';
+ const t=q('[data-h5="take"]').value,b=q('[data-h5="back"]').value;
+ q('[data-o5]').textContent=t===''||b===''?'Enter both figures.':+b>=+t?'Returned at least as much as drawn.':`Shortfall: ${+t-+b} litres.`;
+}
+sec.addEventListener('input',run);
+run();
+})();
+</script>
+<!-- HERITAGE MODULE END -->
+  <!-- AUTO INTRODUCTION START -->
+<script>
+(()=>{
+const NOTE={explore:'Choose a field and a starter model.',build:'Build a model and check costs and benefits.',test:'Compare results with a baseline and target.',faculties:'Rate what a solution strengthens or erodes.',market:'Plan the five stages of outreach.',collab:'Write a call for collaborators.',horizon:'Explore 20-year scenarios, computing and supply.',eras:'Record climate figures and limits for AI agents.',heritage:'Study parallels between older ideas and computing.',academy:'Learn AI through paths and small labs.'};
+const box=document.createElement('details');box.open=true;
+box.style.cssText='max-width:980px;margin:12px auto;padding:0 20px';
+box.innerHTML='<summary style="cursor:pointer;color:var(--gold)">Introduction: what is in TechWorld One</summary><p>An early prototype for building local solutions and testing AI on defined tasks.</p><ul></ul>';
+document.querySelector('main').before(box);
+const nav=document.getElementById('nav');
+function draw(){
+  box.querySelector('ul').replaceChildren(...[...nav.querySelectorAll('button')].map(b=>{
+    const sec=document.getElementById(b.dataset.tab);
+    const li=document.createElement('li');
+    li.textContent=b.textContent+': '+(NOTE[b.dataset.tab]||sec?.dataset.intro||sec?.querySelector('p')?.textContent||(/Desktop/.test(b.textContent)?'Open the desktop and Sanskrit AI tests.':'Recently added.'));
+    return li;
+  }));
+}
+new MutationObserver(draw).observe(nav,{childList:true});
+draw();
+})();
+</script>
+<!-- AUTO INTRODUCTION END -->
+  <!-- AUTO DESKTOP INTRODUCTION START -->
+<script>
+(()=>{
+const old=introHtml;
+introHtml=tab=>{
+  const h=old(tab);
+  if(showLogin.toString().includes('showSetup'))h.body=h.body
+    .replace('An administrator account named admin is created on first start; change its password in Settings → Accounts straight away.','You create the administrator account on first start.')
+    .replace(/<li><b>First start:<\/b>.*?<\/li>/,'<li><b>First start:</b> create the administrator account with a password of 8 or more characters.</li>');
+  if(tab==='about'){
+    const names=ORDER.filter(id=>APPS[id]).map(id=>APPS[id].title);
+    const tests=[...document.querySelectorAll('body>button')].map(b=>b.textContent);
+    h.body='<div class="note"><b>Now included:</b> '+esc([...names,...tests].join(', '))+'</div>'+h.body;
+  }
+  return h;
+};
+})();
+</script>
+<!-- AUTO DESKTOP INTRODUCTION END -->
 </body>
 </html>
