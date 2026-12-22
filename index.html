@@ -1539,12 +1539,12 @@ function recorder(b,w,first){
     if(stream)stream.getTracks().forEach(t=>t.stop());if(micS)micS.getTracks().forEach(t=>t.stop());
     items.forEach(i=>URL.revokeObjectURL(i.url));setLive(false)}
 }
-
 APPS.recorder={title:'Recorder',icon:'record',w:800,h:700,render(b,w){return recorder(b,w,null)}};
 APPS.camera={title:'Camera',icon:'video',w:800,h:700,render(b,w){return recorder(b,w,'camera')}};
 const at=ORDER.indexOf('recorder');if(!ORDER.includes('camera'))ORDER.splice(at<0?ORDER.length:at+1,0,'camera');
 console.log('TechWorld recorder and camera loaded.',typeof APPS.camera);
 })();
+</script>
 <script>
 /* Sanskrit AI Lab: Devanagari base layer, pattern checker, imitation game, schedule (additive) */
 (function(){
