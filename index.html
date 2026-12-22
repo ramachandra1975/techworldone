@@ -1800,5 +1800,31 @@ el('fb').onclick=feedback;
 })();
 </script>
 <!-- THREE-WAY SANSKRIT TEST END -->
+  <!-- TECHWORLD DESKTOP START -->
+<script>
+(()=>{
+const tab=document.createElement('button');
+tab.textContent='Desktop & Sanskrit AI';
+document.getElementById('nav').append(tab);
+const view=document.createElement('div');
+view.style.cssText='position:fixed;inset:0;z-index:99;background:#17120c;display:none;flex-direction:column';
+view.innerHTML='<div style="padding:6px"><button>← Back to TechWorld One</button></div>';
+document.body.append(view);
+let frame;
+tab.onclick=()=>{
+  if(!frame){
+    frame=document.createElement('iframe');
+    frame.src='desktop.html';
+    frame.title='TechWorld Desktop';
+    frame.allow='camera; microphone; display-capture; usb; fullscreen';
+    frame.style.cssText='flex:1;width:100%;border:0';
+    view.append(frame);
+  }
+  view.style.display='flex';
+};
+view.querySelector('button').onclick=()=>view.style.display='none';
+})();
+</script>
+<!-- TECHWORLD DESKTOP END -->
 </body>
 </html>
