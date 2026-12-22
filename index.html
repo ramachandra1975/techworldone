@@ -1612,5 +1612,193 @@ APPS.sanskrit={title:'Sanskrit AI Lab',icon:'om',w:900,h:640,render(b){tabs(b,[
 if(!ORDER.includes('sanskrit'))ORDER.push('sanskrit');
 })();
 </script>
+  <!-- SANSKRIT BASE-LEVEL TEST START -->
+<script>
+(()=>{
+const Q=[
+['Script','Write in Devanagari: dharma','धर्म'],
+['Script','Write in Devanagari: kṣetra','क्षेत्र'],
+['Script','Write in Devanagari: saṃskṛtam','संस्कृतम्'],
+['Script','Write in Devanagari: jñānam','ज्ञानम्'],
+['Roman','Write in IAST: गुरु','guru'],
+['Roman','Write in IAST: विद्या','vidyā'],
+['Roman','Write in IAST: शान्तिः','śāntiḥ'],
+['Pattern','Mark each syllable L (light) or G (heavy): धर्म','gl'],
+['Pattern','Mark each syllable L or G: गुरु','ll'],
+['Pattern','Mark each syllable L or G: विद्या','gg'],
+['Pattern','Mark each syllable L or G: रामः','gg'],
+['Pattern','Mark each syllable L or G: कुरुक्षेत्रे','lggg'],
+['Meaning','One English word. What is eaten? बालः फलं खादति','fruit'],
+['Meaning','One English word. Who reads? शिष्यः पुस्तकं पठति','student|pupil|disciple'],
+['Meaning','One English word. What is the action? अश्वः जलं पिबति','drinks|drink|drinking'],
+['Meaning','Singular, dual or plural? बालाः पठन्ति','plural']
+];
+const prompt='Answer each question. Reply with one line per question, as "number. answer", with no explanation.\n'+Q.map((q,i)=>(i+1)+'. '+q[1]).join('\n');
+const clean=(s,type)=>{s=s.normalize('NFC').toLowerCase().replace(/[*`"'“”\u200c\u200d]/g,'').replace(/[.।!]+\s*$/,'').trim().replace(/^(the|a|an) /,'');return type==='Pattern'?s.replace(/[\s,|\-–]/g,''):s};
+const KEY='tw-sanskrit-test';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}};
+
+const btn=document.createElement('button');
+btn.textContent='ॐ Sanskrit AI Test';
+btn.style.cssText='position:fixed;right:12px;bottom:64px;z-index:45;padding:8px 14px;border-radius:20px;border:0;background:#d8a84e;color:#17120c;font:600 14px system-ui;cursor:pointer';
+const box=document.createElement('dialog');
+box.style.cssText='width:min(720px,94vw);max-height:90vh;overflow:auto;border:1px solid #888;border-radius:12px;padding:16px;background:#fff;color:#111;font:14px/1.5 system-ui';
+box.innerHTML=`<h2 style="margin:0 0 6px;color:#111">Sanskrit base-level AI test</h2>
+<p>1. Copy the questions into any AI chat. 2. Paste its reply below. 3. Press Score.</p>
+<button data-x="copy">Copy questions</button> <button data-x="close">Close</button>
+<textarea data-x="q" readonly style="width:100%;height:140px;margin:8px 0;background:#f4f4f4;color:#111"></textarea>
+<input data-x="name" placeholder="AI system and version" style="width:100%;background:#fff;color:#111">
+<textarea data-x="a" placeholder="Paste the reply here: 1. ..." style="width:100%;height:140px;margin:8px 0;background:#fff;color:#111"></textarea>
+<button data-x="score">Score</button>
+<pre data-x="out" style="white-space:pre-wrap;background:#f4f4f4;color:#111;padding:10px"></pre>`;
+document.body.append(btn,box);
+const el=n=>box.querySelector(`[data-x="${n}"]`);
+el('q').value=prompt;
+const past=()=>load().map(r=>`${r.date}  ${r.name}: ${r.score}/${Q.length}`).join('\n');
+btn.onclick=()=>{el('out').textContent=past();box.showModal()};
+el('close').onclick=()=>box.close();
+el('copy').onclick=()=>{el('q').select();document.execCommand('copy');el('copy').textContent='Copied'};
+el('score').onclick=()=>{
+ const ans={};
+ el('a').value.split('\n').forEach(l=>{const m=l.match(/^[\s*]*(\d+)\s*[.):]\**\s*(.*)$/);if(m)ans[m[1]]=m[2]});
+ if(!Object.keys(ans).length){el('out').textContent='No numbered answers found.';return}
+ let score=0;const by={},wrong=[];
+ Q.forEach(([type,,key],i)=>{
+  const given=ans[i+1]||'',ok=key.split('|').some(k=>clean(k,type)===clean(given,type));
+  by[type]=by[type]||[0,0];by[type][1]++;
+  if(ok){score++;by[type][0]++}else wrong.push(`Q${i+1}: got "${given}", expected ${key}`);
+ });
+ const name=el('name').value.trim()||'Unnamed AI';
+ try{localStorage.setItem(KEY,JSON.stringify([{date:new Date().toLocaleDateString(),name,score},...load()].slice(0,20)))}catch{}
+ el('out').textContent=`${name}: ${score}/${Q.length}\n`+Object.entries(by).map(([t,[a,b]])=>`${t}: ${a}/${b}`).join('\n')+(wrong.length?'\n\nTo check:\n'+wrong.join('\n'):'')+'\n\nEarlier runs:\n'+past();
+};
+})();
+</script>
+  <!-- SANSKRIT GRAMMAR LOGIC LAB START -->
+<script>
+(()=>{
+const btn=document.createElement('button');
+btn.textContent='ॐ Grammar Logic Lab';
+btn.style.cssText='position:fixed;left:12px;bottom:64px;z-index:45;padding:8px 14px;border-radius:20px;border:0;background:#d8a84e;color:#17120c;font:600 14px system-ui;cursor:pointer';
+const box=document.createElement('dialog');
+box.style.cssText='width:min(720px,94vw);max-height:90vh;overflow:auto;border-radius:12px;padding:16px;background:#fff;color:#111;font:14px/1.6 system-ui';
+const F=[['बालः','बालौ','बालाः'],['बालम्','बालौ','बालान्'],['बालेन','बालाभ्याम्','बालैः']];
+const CASE=['subject','object','instrument'],NUM=['singular','dual','plural'];
+box.innerHTML=`<button data-x="close" style="float:right">Close</button>
+<h3>1. Binary and quaternary: syllable weight</h3>
+<input data-x="in" value="धर्मक्षेत्रे कुरुक्षेत्रे" style="width:100%;background:#fff;color:#111">
+<pre data-x="out" style="white-space:pre-wrap;background:#f4f4f4;color:#111;padding:8px"></pre>
+<h3>2. Ternary: grammar carried in HTML</h3>
+<p>Click a word. Its HTML attributes hold two base-3 digits: case and number.</p>
+<div data-x="words">${F.map((row,c)=>'<p>'+row.map((w,n)=>`<span data-c="${c}" data-n="${n}" tabindex="0" style="display:inline-block;min-width:110px;cursor:pointer;font-size:20px">${w}</span>`).join('')+'</p>').join('')}</div>
+<pre data-x="logic" style="white-space:pre-wrap;background:#f4f4f4;color:#111;padding:8px"></pre>`;
+document.body.append(btn,box);
+const el=n=>box.querySelector(`[data-x="${n}"]`);
+const GANA={'000':'na','001':'sa','010':'ja','011':'ya','100':'bha','101':'ra','110':'ta','111':'ma'};
+function run(){
+ const s=el('in').value.replace(/[^\u0901-\u0903\u0905-\u0939\u093E-\u094D]/g,'');
+ const m=[...s.matchAll(/(?:[\u0915-\u0939]\u094D)*(?:[\u0915-\u0939][\u093E-\u094C]?|[\u0905-\u0914])[\u0901-\u0903]?/g)];
+ const bits=m.map((x,i)=>{
+  const next=m[i+1];
+  const heavy=/[आईऊॠएऐओऔाीूॄेैोौंः]/.test(x[0])||(next?next[0].includes('्'):s.slice(x.index+x[0].length).includes('्'));
+  return heavy?1:0}).join('');
+ el('out').textContent=`Syllables: ${m.length}
+Binary (light 0, heavy 1): ${bits}
+Quaternary (pairs): ${(bits.match(/../g)||[]).map(p=>parseInt(p,2)).join(' ')}${bits.length%2?' + 1 bit left':''}
+Gaṇas (triples): ${(bits.match(/.../g)||[]).map(t=>GANA[t]).join(' ')}`;
+}
+function show(e){
+ const w=e.target.closest('[data-c]');if(!w)return;
+ const{c,n}=w.dataset;
+ const same=F.flatMap((r,i)=>r.map((f,j)=>f===w.textContent?CASE[i]+' '+NUM[j]:null)).filter(Boolean);
+ el('logic').textContent=`HTML: <span data-c="${c}" data-n="${n}">${w.textContent}</span>
+Ternary code: ${c}${n} = ${CASE[c]}, ${NUM[n]}
+Possible readings from the form alone: ${same.join(' OR ')}${same.length>1?'\nThe word is ambiguous: context is needed.':''}`;
+}
+el('in').oninput=run;
+el('words').onclick=show;
+el('words').onkeydown=e=>{if(e.key==='Enter')show(e)};
+btn.onclick=()=>{run();box.showModal()};
+el('close').onclick=()=>box.close();
+})();
+</script>
+<!-- SANSKRIT GRAMMAR LOGIC LAB END -->
+  <!-- THREE-WAY SANSKRIT TEST START -->
+<script>
+(()=>{
+const S=[[['बालः','बालौ','बालाः'],'boy|child|children'],[['नरः','नरौ','नराः'],'man|men'],[['शिष्यः','शिष्यौ','शिष्याः'],'student|pupil|disciple']];
+const O=[[['फलम्','फले','फलानि'],'fruit'],[['पुष्पम्','पुष्पे','पुष्पाणि'],'flower'],[['गृहम्','गृहे','गृहाणि'],'house|home'],[['ग्रामम्','ग्रामौ','ग्रामान्'],'village'],[['वृक्षम्','वृक्षौ','वृक्षान्'],'tree']];
+const V=[[['पश्यति','पश्यतः','पश्यन्ति'],'sees|see'],[['इच्छति','इच्छतः','इच्छन्ति'],'wants|want|desires'],[['स्मरति','स्मरतः','स्मरन्ति'],'remembers|remember|recalls']];
+const NUM=['singular','dual','plural'];
+const HEAD='Each Sanskrit sentence has a subject, an object and a verb, in any order. For each, reply on one line exactly as:\nnumber. subject noun, subject number, object noun, object number, verb\nUse English words. Number is singular, dual or plural. No explanation.\n\n';
+const btn=document.createElement('button');
+btn.textContent='Three-Way Test';
+btn.style.cssText='position:fixed;left:12px;bottom:112px;z-index:45;padding:8px 14px;border-radius:20px;border:0;background:#d8a84e;color:#17120c;font:600 14px system-ui;cursor:pointer';
+const box=document.createElement('dialog');
+box.style.cssText='width:min(760px,94vw);max-height:90vh;overflow:auto;border-radius:12px;padding:16px;background:#fff;color:#111;font:14px/1.6 system-ui';
+box.innerHTML=`<button data-x="close" style="float:right">Close</button><h3>Three-way Sanskrit test</h3>
+<label>AI and version <input data-x="name"></label> <label>Set number <input data-x="seed" type="number" value="1" style="width:90px"></label>
+<p><button data-x="p1">Copy plain questions (1)</button> <button data-x="p2">Copy tagged questions (2)</button></p>
+<textarea data-x="out" readonly style="width:100%;height:130px;background:#f4f4f4;color:#111"></textarea>
+<textarea data-x="in" placeholder="Paste the AI reply here" style="width:100%;height:130px;background:#fff;color:#111"></textarea>
+<p><button data-x="s1">Score as 1: plain</button> <button data-x="s2">Score as 2: tagged</button> <button data-x="fb">Copy checker feedback</button> <button data-x="s3">Score as 3: after checker</button> <button data-x="sr">Score as retry control</button></p>
+<pre data-x="res" style="white-space:pre-wrap;background:#f4f4f4;color:#111;padding:8px"></pre>`;
+document.body.append(btn,box);
+const el=n=>box.querySelector(`[data-x="${n}"]`);
+function make(){
+ let a=(+el('seed').value||1)>>>0;
+ const r=n=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imul(a^a>>>15,1|a);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)%n};
+ return Array.from({length:20},()=>{
+  const s=S[r(S.length)],o=O[r(O.length)],v=V[r(V.length)],sn=r(3),on=r(3);
+  const w=[[s[0][sn],'nominative'],[o[0][on],'accusative'],[v[0][sn],'verb']];
+  for(let i=2;i>0;i--){const j=r(i+1);[w[i],w[j]]=[w[j],w[i]]}
+  return{w,key:[s[1],NUM[sn],o[1],NUM[on],v[1]]};
+ });
+}
+const prompt=tag=>HEAD+make().map((q,i)=>`${i+1}. ${q.w.map(([x,t])=>tag?`${x} [${t}]`:x).join(' ')}`).join('\n');
+function read(){
+ const a={};
+ el('in').value.split('\n').forEach(l=>{const m=l.match(/^[\s*]*(\d+)\s*[.):]\**\s*(.*)$/);if(m)a[m[1]]=m[2].toLowerCase().split(',').map(x=>x.replace(/[*.`"]/g,'').trim().replace(/^(the|a|an) /,''))});
+ return a;
+}
+const ok=(given='',key)=>key.split('|').some(k=>given===k||given===k+'s');
+const say=t=>el('res').textContent=t;
+function copy(t){el('out').value=t;el('out').select();document.execCommand('copy')}
+const load=()=>{try{return JSON.parse(localStorage.getItem('tw-3way'))||{}}catch{return{}}};
+function table(all){
+ return Object.entries(all).map(([k,v])=>k+'\n'+['1','2','3','Retry'].map(c=>`  ${c}: ${v[c]??'not run'}`).join('\n')).join('\n\n');
+}
+function score(c){
+ const a=read();
+ if(!Object.keys(a).length)return say('No numbered answers found.');
+ let f=0,full=0;
+ make().forEach((q,i)=>{const n=q.key.filter((k,j)=>ok(a[i+1]?.[j],k)).length;f+=n;if(n===5)full++});
+ const all=load(),id=`${el('name').value.trim()||'Unnamed AI'} | set ${+el('seed').value||1}`;
+ all[id]={...all[id],[c]:`${f}/100 parts, ${full}/20 sentences`};
+ try{localStorage.setItem('tw-3way',JSON.stringify(all))}catch{}
+ say(table(all));
+}
+function feedback(){
+ const a=read();
+ if(!Object.keys(a).length)return say('Paste the first reply before asking for feedback.');
+ const why=['subject noun does not match the nominative word','subject number does not agree with the verb ending','object noun does not match the accusative word','object number does not fit the object ending','verb meaning does not match the verb root'];
+ const errs=[];
+ make().forEach((q,i)=>q.key.forEach((k,j)=>{if(!ok(a[i+1]?.[j],k))errs.push(`Sentence ${i+1}: ${why[j]}.`)}));
+ if(!errs.length)return say('The checker found no errors.');
+ copy('A grammar checker found these problems. Correct them and send all 20 lines again in the same format.\n'+errs.join('\n'));
+ say('Feedback copied. Send it in the same chat, then paste the new reply.');
+}
+btn.onclick=()=>{say(table(load()));box.showModal()};
+el('close').onclick=()=>box.close();
+el('p1').onclick=()=>copy(prompt(false));
+el('p2').onclick=()=>copy(prompt(true));
+el('s1').onclick=()=>score('1');
+el('s2').onclick=()=>score('2');
+el('s3').onclick=()=>score('3');
+el('sr').onclick=()=>score('Retry');
+el('fb').onclick=feedback;
+})();
+</script>
+<!-- THREE-WAY SANSKRIT TEST END -->
 </body>
 </html>
