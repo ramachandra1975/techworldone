@@ -1545,6 +1545,72 @@ APPS.camera={title:'Camera',icon:'video',w:800,h:700,render(b,w){return recorder
 const at=ORDER.indexOf('recorder');if(!ORDER.includes('camera'))ORDER.splice(at<0?ORDER.length:at+1,0,'camera');
 console.log('TechWorld recorder and camera loaded.',typeof APPS.camera);
 })();
+<script>
+/* Sanskrit AI Lab: Devanagari base layer, pattern checker, imitation game, schedule (additive) */
+(function(){
+IC.om='<text x="12" y="18" text-anchor="middle" font-size="18" fill="currentColor" stroke="none">ॐ</text>';
+const LAB=()=>{const l=db.lab||(db.lab={});l.done=l.done||{};l.score=l.score||{n:0,ok:0};l.fours=l.fours||['Verifiable reasoning: answers that carry checks or proofs','Agent safety: limits, logs and human approval','Efficient on-device models for low-power and offline use','Low-resource languages and scripts, with Sanskrit as the benchmark'];return l};
+const V={a:'अ',ā:'आ',i:'इ',ī:'ई',u:'उ',ū:'ऊ',ṛ:'ऋ',ṝ:'ॠ',e:'ए',ai:'ऐ',o:'ओ',au:'औ'},
+M={ā:'ा',i:'ि',ī:'ी',u:'ु',ū:'ू',ṛ:'ृ',ṝ:'ॄ',e:'े',ai:'ै',o:'ो',au:'ौ'},
+C={k:'क',kh:'ख',g:'ग',gh:'घ',ṅ:'ङ',c:'च',ch:'छ',j:'ज',jh:'झ',ñ:'ञ',ṭ:'ट',ṭh:'ठ',ḍ:'ड',ḍh:'ढ',ṇ:'ण',t:'त',th:'थ',d:'द',dh:'ध',n:'न',p:'प',ph:'फ',b:'ब',bh:'भ',m:'म',y:'य',r:'र',l:'ल',v:'व',ś:'श',ṣ:'ष',s:'स',h:'ह'},
+X={'ṃ':'ं','ḥ':'ः',"'":'ऽ','||':'॥','|':'।'};
+const inv=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[v,k])),rV=inv(V),rM=inv(M),rC=inv(C),rX=inv(X);
+function toDev(s){s=s.normalize('NFC').toLowerCase();let o='',i=0,p=false;
+ const g=T=>T[s.substr(i,2)]?s.substr(i,2):T[s[i]]?s[i]:null;
+ while(i<s.length){let k;
+  if(k=g(C)){if(p)o+='्';o+=C[k];p=true;i+=k.length}
+  else if(k=g(V)){if(p){if(k!=='a')o+=M[k]}else o+=V[k];p=false;i+=k.length}
+  else{if(p){o+='्';p=false}k=s.substr(i,2)==='||'?'||':s[i];o+=X[k]||k;i+=k.length}}
+ return p?o+'्':o}
+function toIAST(s){let o='';for(let i=0;i<s.length;i++){const c=s[i];
+ if(rC[c]){o+=rC[c];const n=s[i+1];if(n==='्')i++;else if(rM[n]){o+=rM[n];i++}else o+='a'}
+ else o+=rV[c]||rX[c]||c}return o}
+const LV=new Set('आईऊॠएऐओऔ'),LM=new Set('ाीूॄेैोौ'),mt=/[\u093E-\u094C]/;
+function syl(line){const o=[],a=[...line];let k=0;
+ for(let i=0;i<a.length;i++){const c=a[i],n=c.codePointAt(0);
+  if((n>=0x915&&n<=0x939)||(n>=0x958&&n<=0x95F)){k++;const x=a[i+1];
+   if(x==='्'){i++;continue}
+   if(x&&mt.test(x)){o.push({L:LM.has(x),k});i++}else o.push({L:false,k});k=0}
+  else if(n>=0x904&&n<=0x914)o.push({L:LV.has(c),k:0});
+  else if((c==='ं'||c==='ः')&&o.length)o[o.length-1].m=1}
+ return o}
+const lg=line=>{const s=syl(line);return s.map((x,i)=>x.L||x.m||(s[i+1]&&s[i+1].k>1)?'G':'L')};
+const MOD=['Devanagari script and sounds','Transliteration both ways, lossless','Laghu and guru: binary patterns of verse','Sandhi and word-splitting rules','Word endings as small rule machines','Pattern checkers for simple sentences','Imitation game: rules against human lines','Dictionary and corpus building','Old-script tables and alignment','Training a small translation model (needs a corpus)','Evaluation: accuracy, error analysis, human review','Limits, logging and review cycle'];
+const AR=[['0 Script','Devanagari code points and Unicode normal form','Transliterate'],['1 Sound','Syllables, laghu and guru, binary patterns','Pattern checker'],['2 Form','Word endings as small rule machines','Imitation game'],['3 Pattern','Template checkers for sentences and verse','Pattern checker, Imitation game'],['4 Learning','Models trained on aligned text (needs a corpus)','Schedule, weeks 10–11'],['5 Evaluation','Imitation test, error analysis, human review','Imitation game'],['6 Governance','Limits, logs and review cycle','Centuries & eras in TechWorld One']];
+const LVL=[['Novice',['Read 20 Devanagari words aloud','Transliterate 10 lines both ways','Mark laghu and guru in one verse']],['Practitioner',['Add 5 words and 2 rules to the machine lexicon','Play 20 imitation rounds','Explain one pattern the checker missed']],['Expert',['Assemble an aligned text corpus with permissions','Train and evaluate a small model on held-out text','Write the limits and review cycle for it']]];
+APPS.sanskrit={title:'Sanskrit AI Lab',icon:'om',w:900,h:640,render(b){tabs(b,[
+['Transliterate',(c)=>{c.innerHTML='<p class="mut">Roman (IAST) and Devanagari, both ways, by rules. This is the base layer for every other test.</p><textarea id="ti" class="code" style="height:90px">dharmakṣetre kurukṣetre samavetā yuyutsavaḥ</textarea><div class="row"><button class="pri" id="t1">Roman → Devanagari</button><button id="t2">Devanagari → Roman</button></div><textarea id="to" class="code" style="height:90px" readonly></textarea><p id="tr" class="mut"></p>';
+ const q=s=>c.querySelector(s);
+ q('#t1').onclick=()=>{const i=q('#ti').value,o=toDev(i),bk=toIAST(o);q('#to').value=o;q('#tr').innerHTML=bk===i.normalize('NFC').toLowerCase()?'<span class="ok">Round trip is lossless.</span>':'<span class="wn">Round trip differs: '+esc(bk)+'</span>'};
+ q('#t2').onclick=()=>{const i=q('#ti').value,o=toIAST(i),bk=toDev(o);q('#to').value=o;q('#tr').innerHTML=bk===i?'<span class="ok">Round trip is lossless.</span>':'<span class="wn">Round trip differs: '+esc(bk)+'</span>'}}],
+['Pattern checker',(c)=>{c.innerHTML='<p class="mut">Piṅgala\'s idea: every syllable is light (L) or heavy (G), so a verse is a binary string. A 16-syllable line is the shape of anuṣṭubh (two pādas of 8). The tool counts and marks; it does not judge the metre.</p><textarea id="ct" class="code" style="height:110px">धर्मक्षेत्रे कुरुक्षेत्रे समवेता युयुत्सवः ।\nमामकाः पाण्डवाश्चैव किमकुर्वत सञ्जय ॥</textarea><div class="row"><button class="pri" id="cg">Analyse</button></div><div id="co"></div>';
+ const run=()=>{const L=c.querySelector('#ct').value.split('\n').filter(x=>x.trim());
+  c.querySelector('#co').innerHTML='<table><tr><th>Line</th><th>Syllables</th><th>L / G</th><th>Mātrās</th><th>Binary (G=1)</th></tr>'+L.map(x=>{const p=lg(x),m=p.reduce((a,t)=>a+(t==='G'?2:1),0);return '<tr><td>'+esc(x)+'</td><td>'+p.length+'</td><td>'+p.join('')+'</td><td>'+m+'</td><td>'+p.map(t=>t==='G'?1:0).join('')+'</td></tr>'}).join('')+'</table>'};
+ c.querySelector('#cg').onclick=run;run()}],
+['Imitation game',(c)=>{const l=LAB();let rd=null;
+ const S=['bālaḥ','kṛṣakaḥ','śiṣyaḥ'],B={khādati:['phalam','annam'],pibati:['jalam'],paṭhati:['pustakam','patram'],likhati:['patram','pustakam'],paśyati:['phalam','jalam','pustakam']},
+ pk=a=>a[Math.floor(Math.random()*a.length)],ok=s=>{const w=s.split(' ');return w.length===3&&/ति$/.test(w[2])&&/[ःा]$/.test(w[0])&&/(म्|ं)$/.test(w[1])};
+ c.innerHTML='<p class="mut">A toy imitation game. The machine writes with rules only. Which line is the machine\'s? A judge who cannot tell has learned about patterns; it does not show intelligence.</p><div class="row"><button class="pri" id="ng">New round</button><b id="sc"></b></div><div id="rd"></div><label class="mut">Human lines (Roman, one per line; add your own)</label><textarea id="hl" class="code" style="height:90px"></textarea>';
+ const hl=c.querySelector('#hl'),re=c.querySelector('#rd'),sc=c.querySelector('#sc'),show=()=>{sc.textContent='Score: '+l.score.ok+' / '+l.score.n};
+ hl.value=l.hum||'śiṣyaḥ gurum namati\nbālaḥ vṛkṣam paśyati\nmātā putram paśyati\nbālaḥ nadīm gacchati';hl.oninput=()=>{l.hum=hl.value;save()};
+ c.querySelector('#ng').onclick=()=>{const hs=hl.value.split('\n').map(x=>x.trim()).filter(Boolean);if(!hs.length)return toast('Add a human line','','warn');
+  const v=pk(Object.keys(B)),m=toDev(pk(S)+' '+pk(B[v])+' '+v),h=toDev(pk(hs)),f=Math.random()<.5;rd={a:f?m:h,b:f?h:m,ans:f?'a':'b',done:false};
+  re.innerHTML='<div class="card"><b>A:</b> <span style="font-size:22px">'+esc(rd.a)+'</span></div><div class="card"><b>B:</b> <span style="font-size:22px">'+esc(rd.b)+'</span></div><div class="row"><button data-g="a">A is the machine</button><button data-g="b">B is the machine</button></div><div id="vd"></div>';
+  re.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{if(rd.done)return;rd.done=true;const r=x.dataset.g===rd.ans;l.score.n++;if(r)l.score.ok++;save();show();
+   re.querySelector('#vd').innerHTML='<p class="'+(r?'ok':'wn')+'">'+(r?'Right':'Not this time')+': the machine wrote '+rd.ans.toUpperCase()+'.</p><small>Pattern checker: A '+(ok(rd.a)?'matches':'does not match')+' the subject-object-verb template; B '+(ok(rd.b)?'matches':'does not match')+' it.</small>'})};
+ show()}],
+['Schedule',(c)=>{const l=LAB(),d0=l.start||new Date().toISOString().slice(0,10);
+ c.innerHTML='<div class="row"><label>Start date <input type="date" id="sd" value="'+d0+'"></label><button id="sx">Download CSV</button></div><div id="st"></div><h3>Architecture</h3><table><tr><th>Layer</th><th>What it does</th><th>Where here</th></tr>'+AR.map(r=>'<tr><td>'+r.map(esc).join('</td><td>')+'</td></tr>').join('')+'</table><div class="note">Old scripts (Brahmi, Grantha) and a trained translation model are not in this version. They need character tables and an aligned corpus first (weeks 9–10).</div>';
+ const rows=()=>{const s=new Date(c.querySelector('#sd').value||d0);return MOD.map((m,k)=>{const a=new Date(s);a.setDate(a.getDate()+7*k);return [k+1,a.toISOString().slice(0,10),k<4?'Novice':k<8?'Practitioner':'Expert',m]})};
+ const draw=()=>{l.start=c.querySelector('#sd').value;save();c.querySelector('#st').innerHTML='<table><tr><th>Week</th><th>Starts</th><th>Level</th><th>Module</th></tr>'+rows().map(r=>'<tr><td>'+r.map(esc).join('</td><td>')+'</td></tr>').join('')+'</table>'};
+ c.querySelector('#sd').onchange=draw;draw();
+ c.querySelector('#sx').onclick=()=>download('sanskrit-lab-schedule.csv',['Week,Starts,Level,Module'].concat(rows().map(r=>r.map(x=>'"'+x+'"').join(','))).join('\n'),'text/csv')}],
+['Upskilling',(c)=>{const l=LAB();
+ c.innerHTML=LVL.map(([n,it])=>'<div class="card"><b>'+n+'</b>'+it.map((t,i)=>'<div><label><input type="checkbox" data-k="'+n+i+'"'+(l.done[n+i]?' checked':'')+'> '+esc(t)+'</label></div>').join('')+'</div>').join('')+'<h3>Four enhancements to build toward</h3><div class="note">These four are my reading of your brief. Replace them with your own.</div>'+l.fours.map((t,i)=>'<input data-f="'+i+'" value="'+esc(t)+'" style="width:100%;margin:4px 0">').join('');
+ c.querySelectorAll('[data-k]').forEach(x=>x.onchange=()=>{l.done[x.dataset.k]=x.checked;save()});
+ c.querySelectorAll('[data-f]').forEach(x=>x.oninput=()=>{l.fours[+x.dataset.f]=x.value;save()})}]])}};
+if(!ORDER.includes('sanskrit'))ORDER.push('sanskrit');
+})();
 </script>
 </body>
 </html>
