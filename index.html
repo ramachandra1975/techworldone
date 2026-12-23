@@ -1862,29 +1862,7 @@ run();
 })();
 </script>
 <!-- HERITAGE MODULE END -->
-  <!-- AUTO INTRODUCTION START -->
-<script>
-(()=>{
-const NOTE={explore:'Choose a field and a starter model.',build:'Build a model and check costs and benefits.',test:'Compare results with a baseline and target.',faculties:'Rate what a solution strengthens or erodes.',market:'Plan the five stages of outreach.',collab:'Write a call for collaborators.',horizon:'Explore 20-year scenarios, computing and supply.',eras:'Record climate figures and limits for AI agents.',heritage:'Study parallels between older ideas and computing.',academy:'Learn AI through paths and small labs.'};
-const box=document.createElement('details');box.open=true;
-box.style.cssText='max-width:980px;margin:12px auto;padding:0 20px';
-box.innerHTML='<summary style="cursor:pointer;color:var(--gold)">Introduction: what is in TechWorld One</summary><p>An early prototype for building local solutions and testing AI on defined tasks.</p><ul></ul>';
-document.querySelector('main').before(box);
-const nav=document.getElementById('nav');
-function draw(){
-  box.querySelector('ul').replaceChildren(...[...nav.querySelectorAll('button')].map(b=>{
-    const sec=document.getElementById(b.dataset.tab);
-    const li=document.createElement('li');
-    li.textContent=b.textContent+': '+(NOTE[b.dataset.tab]||sec?.dataset.intro||sec?.querySelector('p')?.textContent||(/Desktop/.test(b.textContent)?'Open the desktop and Sanskrit AI tests.':'Recently added.'));
-    return li;
-  }));
-}
-new MutationObserver(draw).observe(nav,{childList:true});
-draw();
-})();
-</script>
-<!-- AUTO INTRODUCTION END -->
-  <!-- AUTO DESKTOP INTRODUCTION START -->
+   <!-- AUTO DESKTOP INTRODUCTION START -->
 <script>
 (()=>{
 const old=introHtml;
@@ -1903,5 +1881,221 @@ introHtml=tab=>{
 })();
 </script>
 <!-- AUTO DESKTOP INTRODUCTION END -->
+ <!-- TECHWORLD ADD-ONS START -->
+<script>
+(()=>{
+try{db.introSkip=true}catch(e){} // replaces the old start-up introduction
+
+const list=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+const table=(head,rows)=>'<table border="1" cellpadding="6" style="border-collapse:collapse;width:100%"><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>';
+const flow=steps=>'<table cellpadding="4" style="width:100%;text-align:center">'+steps.map((s,i)=>(i?'<tr><td>↓</td></tr>':'')+'<tr><td style="border:2px solid #a87a1f;background:#fdf3dc">'+s+'</td></tr>').join('')+'</table>';
+
+const DOC=`<h1>TechWorld: an experiment in language, logic and AI</h1>
+<h2>What it is</h2><p>An early browser prototype for building and recording small tests of AI systems, using Sanskrit and Devanagari as the base.</p>
+<h2>Why, and the aim</h2><p>To find out how well an AI follows explicit rules of script, sound, grammar and arithmetic, to keep records that can be compared over many years, and to keep this heritage in active use.</p>
+<h2>What is being tested</h2>${list(['Does the AI read and write Devanagari correctly?','Does it follow a stated rule, not only guess?','Do grammar tags or a rule checker improve its answers?'])}
+<h2>Why Sanskrit and Devanagari first</h2>${list(['The letter order follows how sounds are made in the mouth.','Spelling stays close to pronunciation, so many rules can be checked by machine.','Pāṇini’s grammar is a detailed rule system, and word endings give clear answers to score.','One base keeps the first experiment controlled. Results may not carry over to other languages. Devanagari is one of several scripts used for Sanskrit.'])}
+<h2>Heritage viewpoint</h2><p>Ādi Śaṅkarācārya, usually dated to about the 8th century, wrote commentaries on the Upaniṣads, the Brahma Sūtras and the Bhagavad Gītā. Their subject is Advaita Vedānta: knowledge, the self and valid ways of knowing. In Brahma Sūtra Bhāṣya 1.3.28 he discusses how sound and letters convey meaning.</p>
+<p>These works inspire questions about language and knowing. They do not describe computers, and this project does not claim that AI existed in ancient times.</p>
+<h2>Sound and vibration</h2><p>Śikṣā, one of the Vedāṅgas, studies pronunciation. Present-day physics describes sound as a vibration travelling as a pressure wave: wavelength = speed ÷ frequency. The tone tool below lets you hear this. Healing or other effects are not claimed.</p>
+<h2>Logical and mathematical units</h2>${table(['Unit','Checks','Pass rule','Parameters recorded'],[['LU (logical unit)','Script, grammar, inference','Exact accepted answer','Case, answer, pass or fail'],['MLU (mathematical logical unit)','Counting and calculation','Number within 0.01','Case, answer, pass or fail']])}
+<h2>Architecture</h2>${flow(['Visitor’s browser','TechWorld desktop and this introduction','Test labs: Sanskrit AI Test, Grammar Logic Lab, Three-Way Test, LU and MLU cases','You copy questions to an AI and paste back its answers','Rule-based scoring','Records in this browser → Word, PDF or your own recording'])}
+<h2>Virtual space</h2><p>Today TechWorld stores data only in the visitor’s browser. A true virtual machine would need an emulator or a server, and is a future step.</p>
+<h2>Enhancements to work toward</h2>${list(['Larger unpublished question sets, versioned and dated.','Speech tests for pronunciation and listening.','Sandhi rules, and older scripts such as Brahmi and Grantha.','Server storage and a sandboxed virtual machine.','Tests of AI agents under human approval and stop controls.'])}`;
+
+const CASES=[['LU1','Write guru in Devanagari','गुरु'],['LU2','Mark syllables of धर्म as L or G','gl'],['LU3','Number of बालौ: singular, dual or plural?','dual'],['LU4','If it rains, the field is wet. The field is not wet. Did it rain?','no'],['LU5','Where there is smoke there is fire. This hill has smoke. What else does it have?','fire'],
+['MLU1','How many light/heavy patterns have 8 syllables?','256'],['MLU2','Ways to fill 4 mātrās using light (1) and heavy (2)?','5'],['MLU3','Syllables in four pādas of 8?','32'],['MLU4','Wavelength in metres of 440 Hz at 343 m/s (2 decimals)','0.78'],['MLU5','Binary 101 in decimal','5']];
+
+const css=document.createElement('style');
+css.textContent=`#twx{position:fixed;inset:0;z-index:190;overflow:auto;background:#fffdf8;color:#1b1b1b;font:16px/1.6 system-ui,sans-serif;padding:0 16px 40px}
+#twx[hidden]{display:none}#twx main{max-width:860px;margin:auto}#twx button{background:#d8a84e;color:#17120c;border:0;border-radius:8px;padding:8px 14px;margin:3px;cursor:pointer}
+#twx input{font:inherit;background:#fff;color:#111;border:1px solid #999;border-radius:6px;padding:5px;max-width:100%}#twx th,#twx td{color:#1b1b1b}#twx .bar{position:sticky;top:0;height:auto;margin:0;border:0;border-radius:0;overflow:visible;background:#fffdf8;padding:8px 0}
+#twstack{position:fixed;right:12px;top:60px;z-index:45;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#twstack button{position:static!important;padding:8px 14px;border-radius:20px;border:0;background:#d8a84e;color:#17120c;font:600 14px system-ui;cursor:pointer}`;
+document.head.append(css);
+
+const page=document.createElement('div');page.id='twx';
+page.innerHTML=`<main><div class="bar"><button data-a="go">Continue to TechWorld</button><button data-a="word">Download Word</button><button data-a="pdf">Save as PDF</button><button data-a="read">Read aloud</button><button data-a="rec">Record my narration</button> <span data-o="msg"></span></div>
+${DOC}
+<h2>Test cases</h2><p>Give each question to an AI, type its answer, then press Score.</p>${table(['ID','Question','AI answer','Result'],CASES.map((c,i)=>[c[0],c[1],`<input data-i="${i}" aria-label="Answer ${c[0]}">`,`<span data-r="${i}"></span>`]))}
+<p>AI and version <input data-o="ai"> <button data-a="score">Score</button> <b data-o="score"></b></p>
+<h2>Sound and vibration tool</h2><p>Frequency <input data-o="hz" type="range" min="100" max="1000" value="440"> <span data-o="wave"></span> <button data-a="tone">Play one second</button></p></main>`;
+document.body.append(page);
+const q=s=>page.querySelector(s),o=n=>q(`[data-o="${n}"]`),say=t=>o('msg').textContent=t;
+
+const norm=s=>s.normalize('NFC').trim().toLowerCase().replace(/[\s,.\-|]/g,'');
+function score(){
+  let pass=0;
+  CASES.forEach(([id,,key],i)=>{
+    const v=q(`[data-i="${i}"]`).value;
+    const ok=id[0]==='M'?v.trim()!==''&&Math.abs(+v-+key)<=0.01:norm(v)===norm(key);
+    if(ok)pass++;
+    q(`[data-r="${i}"]`).textContent=ok?'Pass':'Check';
+  });
+  o('score').textContent=`${pass}/${CASES.length} passed`;
+}
+function report(){
+  const rows=CASES.map(([id,t],i)=>[id,t,q(`[data-i="${i}"]`).value.replace(/</g,'&lt;'),q(`[data-r="${i}"]`).textContent]);
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>TechWorld</title></head><body style="font-family:sans-serif">'+DOC+'<h2>Test record</h2><p>'+new Date().toLocaleDateString()+' · '+o('ai').value.replace(/</g,'&lt;')+' · '+o('score').textContent+'</p>'+table(['ID','Question','Answer','Result'],rows)+'</body></html>';
+}
+function save(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+const wave=()=>o('wave').textContent=`${o('hz').value} Hz, wavelength ${(343/o('hz').value).toFixed(2)} m`;
+o('hz').oninput=wave;wave();
+
+let rec,audio;
+page.onclick=async e=>{
+  const a=e.target.dataset.a;if(!a)return;
+  if(a==='go'){page.hidden=true;speechSynthesis.cancel();if(rec?.state==='recording')rec.stop()}
+  if(a==='score')score();
+  if(a==='word')save('TechWorld-introduction.doc',new Blob(['\ufeff'+report()],{type:'application/msword'}));
+  if(a==='pdf'){const w=window.open('','_blank');if(!w)return say('Allow pop-ups, then try again.');w.document.write(report());w.document.close();w.focus();setTimeout(()=>w.print(),500)}
+  if(a==='read'){
+    if(speechSynthesis.speaking){speechSynthesis.cancel();return}
+    const d=document.createElement('div');d.innerHTML=DOC;
+    d.querySelectorAll('h1,h2,p,li').forEach(x=>speechSynthesis.speak(new SpeechSynthesisUtterance(x.textContent)));
+  }
+  if(a==='tone'){
+    audio=audio||new AudioContext();const osc=audio.createOscillator(),g=audio.createGain();
+    g.gain.value=0.08;osc.frequency.value=+o('hz').value;osc.connect(g).connect(audio.destination);osc.start();osc.stop(audio.currentTime+1);
+  }
+  if(a==='rec'){
+    if(rec?.state==='recording'){rec.stop();return}
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[];
+      rec=new MediaRecorder(stream);
+      rec.ondataavailable=x=>parts.push(x.data);
+      rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());const type=rec.mimeType;save('TechWorld-narration.'+(type.includes('mp4')?'m4a':'webm'),new Blob(parts,{type}));e.target.textContent='Record my narration';say('Recording downloaded.')};
+      rec.start();e.target.textContent='Stop and download';say('Recording. Read the introduction aloud.');
+    }catch(err){say('Microphone not available.')}
+  }
+};
+
+/* all floating buttons in one stack, top right; hidden while a window is open */
+const stack=document.createElement('div');stack.id='twstack';
+const open=document.createElement('button');open.textContent='Introduction & Architecture';open.onclick=()=>{page.hidden=false;page.scrollTop=0};
+addEventListener('load',()=>{
+  const others=[...document.querySelectorAll('body>button')].filter(b=>/Test|Lab/.test(b.textContent));
+  stack.append(open,...others);document.body.append(stack);
+  const wins=document.getElementById('wins');
+  if(wins){
+    const check=()=>stack.style.display=wins.querySelector('.win:not([hidden])')?'none':'flex';
+    new MutationObserver(check).observe(wins,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+  }
+});
+})();
+</script>
+<script>
+(()=>{
+const css=document.createElement('style');
+css.textContent='#wins{z-index:27}#icons .dico:not([data-a="sense"]){display:none!important}';
+document.head.append(css);
+IC.wave='<path d="M2 12c2-8 4-8 6 0s4 8 6 0 4-8 8 0"/>';
+APPS.sense={title:'Sound & Vibration',icon:'wave',w:720,h:560,render(b){
+  b.innerHTML=`<h3>Sensory lab: the science of sound and vibration</h3>
+  <p>This software is not meant to prove AI right or wrong. It explores ideas about language, sound and reasoning that go back many centuries.</p>
+  <p>Sound is a vibration that travels as a pressure wave. A higher frequency gives a higher pitch. Wavelength = speed ÷ frequency.</p>
+  <p><input data-x="f" type="range" min="100" max="1000" value="220" style="width:100%"><b data-x="t"></b></p>
+  <canvas width="640" height="120" style="width:100%"></canvas>
+  <div class="row"><button data-x="play" class="pri">Play tone</button><button data-x="mic">Listen with microphone</button><button data-x="buzz">Vibrate phone</button></div>
+  <p data-x="out"></p>`;
+  const q=n=>b.querySelector(`[data-x="${n}"]`),cv=b.querySelector('canvas'),c=cv.getContext('2d');
+  let ctx,stream,timer;
+  const ac=()=>ctx=ctx||new AudioContext();
+  function draw(){
+    const f=+q('f').value;
+    q('t').textContent=`${f} Hz, wavelength ${(343/f).toFixed(2)} m in air`;
+    c.clearRect(0,0,640,120);c.beginPath();
+    for(let x=0;x<640;x++)c.lineTo(x,60-45*Math.sin(2*Math.PI*f*x/64000));
+    c.strokeStyle='#d8a84e';c.lineWidth=2;c.stroke();
+  }
+  const stopMic=()=>{clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());stream=null};
+  q('f').oninput=draw;draw();
+  q('play').onclick=()=>{
+    const o=ac().createOscillator(),g=ac().createGain();
+    g.gain.value=0.08;o.frequency.value=+q('f').value;
+    o.connect(g).connect(ac().destination);o.start();o.stop(ac().currentTime+1);
+  };
+  q('mic').onclick=async()=>{
+    if(stream){stopMic();q('out').textContent='Microphone off.';return}
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      const an=ac().createAnalyser();an.fftSize=8192;
+      ac().createMediaStreamSource(stream).connect(an);
+      const d=new Uint8Array(an.frequencyBinCount);
+      timer=setInterval(()=>{
+        an.getByteFrequencyData(d);
+        const max=Math.max(...d);
+        q('out').textContent=max<80?'Microphone on. Hum or speak.':'Strongest frequency: about '+Math.round(d.indexOf(max)*ac().sampleRate/an.fftSize)+' Hz';
+      },200);
+    }catch(e){q('out').textContent='Microphone not available.'}
+  };
+  q('buzz').onclick=()=>{q('out').textContent=navigator.vibrate?.([200,100,200])?'Vibration requested.':'This device or browser does not vibrate.'};
+  return()=>{stopMic();ctx?.close()};
+}};
+ORDER.push('sense');
+})();
+</script>
+<script>
+(()=>{
+IC.vm='<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M7 8l3 2-3 2M12 13h4M8 20h8"/>';
+const dbp=()=>new Promise((ok,no)=>{const r=indexedDB.open('tw-space',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function io(mode,fn){
+  const d=await dbp();
+  return new Promise((ok,no)=>{const t=d.transaction('f',mode),r=fn(t.objectStore('f'));t.oncomplete=()=>{d.close();ok(r.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}});
+}
+function machine(src){
+  const code=src.split('\n').map(l=>l.trim().toUpperCase().split(/\s+/)),s=[],out=[];
+  let pc=0,steps=0;
+  const pop=()=>{if(!s.length)throw Error('stack is empty');return s.pop()};
+  try{
+    while(pc<code.length){
+      if(++steps>10000)throw Error('stopped after 10,000 steps');
+      const[op,a]=code[pc++];
+      if(!op)continue;
+      if(op==='HALT')break;
+      else if(op==='PUSH'){if(!Number.isFinite(+a))throw Error('PUSH needs a number');s.push(+a)}
+      else if(op==='ADD')s.push(pop()+pop());
+      else if(op==='MUL')s.push(pop()*pop());
+      else if(op==='SUB'){const b=pop();s.push(pop()-b)}
+      else if(op==='DUP'){const x=pop();s.push(x,x)}
+      else if(op==='PRINT'){const x=pop();s.push(x);out.push(x+'  (binary '+x.toString(2)+')')}
+      else if(op==='JNZ'){if(!(+a>=1))throw Error('JNZ needs a line number');if(pop()!==0)pc=a-1}
+      else throw Error('unknown instruction '+op);
+    }
+  }catch(e){out.push('Line '+pc+': '+e.message)}
+  return out.join('\n');
+}
+APPS.space={title:'Virtual Space',icon:'vm',w:760,h:600,render(b){
+  b.innerHTML=`<h3>Storage</h3><p data-x="q" class="mut"></p>
+  <input data-x="up" type="file" multiple><div data-x="list"></div>
+  <h3>Virtual machine</h3><p class="mut">PUSH n, ADD, SUB, MUL, DUP, PRINT, JNZ line, HALT. One instruction per line.</p>
+  <textarea data-x="src" class="code" style="height:150px">PUSH 5\nPRINT\nPUSH 1\nSUB\nDUP\nJNZ 2\nHALT</textarea>
+  <p><button data-x="run" class="pri">Run</button></p><pre data-x="out"></pre>`;
+  const q=n=>b.querySelector(`[data-x="${n}"]`);
+  async function show(){
+    const keys=await io('readonly',s=>s.getAllKeys());
+    const e=await navigator.storage?.estimate?.();
+    q('q').textContent=e?`This site is using ${fmt(e.usage)} of about ${fmt(e.quota)} the browser allows.`:'Your browser does not report the space available.';
+    q('list').innerHTML=keys.map(k=>`<div class="row"><span style="flex:1">${esc(k)}</span><button data-get="${esc(k)}">Download</button><button data-del="${esc(k)}" class="bad">Delete</button></div>`).join('')||'<small>No files yet.</small>';
+  }
+  q('up').onchange=async e=>{
+    try{for(const f of e.target.files)await io('readwrite',s=>s.put(f,f.name))}
+    catch(err){toast('Not saved','There may not be enough space.','bad')}
+    e.target.value='';show();
+  };
+  q('list').onclick=async e=>{
+    const{get,del}=e.target.dataset;
+    if(get){const f=await io('readonly',s=>s.get(get));download(get,f,f.type)}
+    if(del&&confirm('Delete '+del+'?')){await io('readwrite',s=>s.delete(del));show()}
+  };
+  q('run').onclick=()=>q('out').textContent=machine(q('src').value);
+  show();
+}};
+ORDER.push('space');
+})();
+</script>
+<!-- TECHWORLD ADD-ONS END -->
+</body>
+</html> 
 </body>
 </html>
