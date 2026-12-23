@@ -2246,5 +2246,55 @@ setTimeout(()=>{
 },4300);
 })();
 </script>
+  <section id="rc-box" style="max-width:700px;margin:2em auto;padding:1em">
+  <h2>RAMCode Playground</h2>
+  <textarea id="rc-code" rows="8" style="width:100%;box-sizing:border-box;font-family:monospace">krī("pen", 100, 10);
+patra("Ravi", "pen", 30);
+prativedana();</textarea>
+  <p><button type="button" id="rc-run">Run</button></p>
+  <pre id="rc-out" style="white-space:pre-wrap;border:1px solid #999;padding:8px"></pre>
+</section>
+
+<script>
+(() => {
+  const out = document.getElementById("rc-out");
+  const button = document.getElementById("rc-run");
+  let run;
+
+  async function load() {
+    await new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
+      s.onload = resolve;
+      s.onerror = () => reject(new Error("Could not download Pyodide"));
+      document.head.appendChild(s);
+    });
+    const py = await loadPyodide();
+    await py.loadPackage("sqlite3");
+    py.setStdout({ batched: t => out.textContent += t + "\n" });
+    const res = await fetch("ramcode.py");
+    if (!res.ok) throw new Error("ramcode.py not found");
+    py.FS.writeFile("ramcode.py", await res.text());
+    py.runPython("import sys; sys.path.insert(0, '.'); import ramcode");
+    run = py.globals.get("ramcode").run;
+  }
+
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    out.textContent = "";
+    try {
+      if (!run) {
+        button.textContent = "Loading…";
+        await load();
+      }
+      run(document.getElementById("rc-code").value);
+    } catch (e) {
+      out.textContent = e.message;
+    }
+    button.textContent = "Run";
+    button.disabled = false;
+  });
+})();
+</script>
 </body>
-</html> 
+</html>
