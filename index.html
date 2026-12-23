@@ -1800,38 +1800,11 @@ el('fb').onclick=feedback;
 })();
 </script>
 <!-- THREE-WAY SANSKRIT TEST END -->
-  <!-- TECHWORLD DESKTOP START -->
+    <!-- HERITAGE MODULE START -->
 <script>
 (()=>{
-const tab=document.createElement('button');
-tab.textContent='Desktop & Sanskrit AI';
-document.getElementById('nav').append(tab);
-const view=document.createElement('div');
-view.style.cssText='position:fixed;inset:0;z-index:99;background:#17120c;display:none;flex-direction:column';
-view.innerHTML='<div style="padding:6px"><button>← Back to TechWorld One</button></div>';
-document.body.append(view);
-let frame;
-tab.onclick=()=>{
-  if(!frame){
-    frame=document.createElement('iframe');
-    frame.src='desktop.html';
-    frame.title='TechWorld Desktop';
-    frame.allow='camera; microphone; display-capture; usb; fullscreen';
-    frame.style.cssText='flex:1;width:100%;border:0';
-    view.append(frame);
-  }
-  view.style.display='flex';
-};
-view.querySelector('button').onclick=()=>view.style.display='none';
-})();
-</script>
-<!-- TECHWORLD DESKTOP END -->
-  <!-- HERITAGE MODULE START -->
-<script>
-(()=>{
-const sec=document.createElement('section');sec.id='heritage';
-document.querySelector('main').insertBefore(sec,document.getElementById('snippet-slot'));
-document.getElementById('nav').insertAdjacentHTML('beforeend','<button role="tab" data-tab="heritage">Heritage &amp; AI</button>');
+APPS.heritage={title:'Heritage & AI',icon:'om',w:760,h:600,render(b){
+const sec=document.createElement('div');b.append(sec);
 const card=(title,source,limit,body)=>`<div class="card" style="margin-bottom:12px"><h3>${title}</h3><p>${source}</p>${body}<p class="mut">Limit: ${limit}</p></div>`;
 sec.innerHTML='<h2>Heritage and AI</h2><p>Parallels between older ideas and present practice. They are not evidence that AI existed in ancient times. The examples are illustrations, not field results.</p>'+
 card('1. Pattern and binary','Piṅgala studied verse as patterns of light and heavy syllables.','Counting patterns is not machine learning.',
@@ -1859,6 +1832,8 @@ function run(){
 }
 sec.addEventListener('input',run);
 run();
+}};
+ORDER.push('heritage');
 })();
 </script>
 <!-- HERITAGE MODULE END -->
@@ -2246,57 +2221,7 @@ setTimeout(()=>{
 },4300);
 })();
 </script>
-  <section id="rc-box" style="max-width:700px;margin:2em auto;padding:1em">
-  <h2>RAMCode Playground</h2>
-  <textarea id="rc-code" rows="8" style="width:100%;box-sizing:border-box;font-family:monospace">krī("pen", 100, 10);
-patra("Ravi", "pen", 30);
-prativedana();</textarea>
-  <p><button type="button" id="rc-run">Run</button></p>
-  <pre id="rc-out" style="white-space:pre-wrap;border:1px solid #999;padding:8px"></pre>
-</section>
-
-<script>
-(() => {
-  const out = document.getElementById("rc-out");
-  const button = document.getElementById("rc-run");
-  let run;
-
-  async function load() {
-    await new Promise((resolve, reject) => {
-      const s = document.createElement("script");
-      s.src = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
-      s.onload = resolve;
-      s.onerror = () => reject(new Error("Could not download Pyodide"));
-      document.head.appendChild(s);
-    });
-    const py = await loadPyodide();
-    await py.loadPackage("sqlite3");
-    py.setStdout({ batched: t => out.textContent += t + "\n" });
-    const res = await fetch("ramcode.py");
-    if (!res.ok) throw new Error("ramcode.py not found");
-    py.FS.writeFile("ramcode.py", await res.text());
-    py.runPython("import sys; sys.path.insert(0, '.'); import ramcode");
-    run = py.globals.get("ramcode").run;
-  }
-
-  button.addEventListener("click", async () => {
-    button.disabled = true;
-    out.textContent = "";
-    try {
-      if (!run) {
-        button.textContent = "Loading…";
-        await load();
-      }
-      run(document.getElementById("rc-code").value);
-    } catch (e) {
-      out.textContent = e.message;
-    }
-    button.textContent = "Run";
-    button.disabled = false;
-  });
-})();
-</script>
-  <script type="text/python" id="rc-py">
+   <script type="text/python" id="rc-py">
 #!/usr/bin/env python3
 """RAMCode 0.4: a Sanskrit-keyword language. Needs only Python 3.8+.
 Run:  python ramcode.py            (paste code, then type iti on its own line)
@@ -2397,7 +2322,16 @@ def anveṣa(word):                   # search stock names
 
 # ---------- other languages ----------
 def anya(language, code):
-    """Run code in another installed language. It has your full permissions."""
+    """Run code in another language. It has your full permissions."""
+    if sys.platform == "emscripten":      # in the browser: no other programs
+        if language == "python":
+            exec(code, {})
+        elif language in ("javascript", "node"):
+            import js
+            js.eval(code)
+        else:
+            print(f"{language} cannot run inside a browser")
+        return
     flags = {"python": [sys.executable, "-c"], "node": ["node", "-e"],
              "bash": ["bash", "-c"], "ruby": ["ruby", "-e"]}
     cmd = flags.get(language)
@@ -2464,12 +2398,16 @@ sys.addaudithook(_guard)
 
 def kavaca(*hosts):                 # allow only these hosts; lasts until exit
     if _shield["on"]:
-        raise PermissionError("kavaca is already on and cannot be changed")
+        if set(hosts) != _shield["hosts"]:
+            raise PermissionError("kavaca is already on and cannot be changed")
+        print("kavaca is already on")
+        return
     for host in hosts:
         for info in socket.getaddrinfo(host, None):
             _shield["addresses"].add(info[4][0])
         _shield["hosts"].add(host)
     _shield["on"] = True
+    print("kavaca on: " + ", ".join(hosts))
 
 env.update({"nidhi_rakṣa": nidhi_rakṣa, "nidhi_raksa": nidhi_rakṣa,
             "nidhi_paṭha": nidhi_paṭha, "nidhi_patha": nidhi_paṭha, "kavaca": kavaca})
@@ -2517,17 +2455,29 @@ if __name__ == "__main__":
 </script>
 <script>
 (() => {
-  const box = document.createElement("section");
-  box.style.cssText = "max-width:700px;margin:2em auto;padding:1em";
+  const box = document.createElement("div");
   box.innerHTML = '<h2>RAMCode Playground</h2>' +
     '<textarea rows="8" style="width:100%;box-sizing:border-box;font-family:monospace"></textarea>' +
     '<p><button type="button">Run</button></p>' +
     '<pre style="white-space:pre-wrap;border:1px solid #999;padding:8px"></pre>';
-  document.body.appendChild(box);
   const code = box.querySelector("textarea"), button = box.querySelector("button"),
         out = box.querySelector("pre");
-  code.value = 'krī("pen", 100, 10);\npatra("Ravi", "pen", 30);\nprativedana();';
-  let run;
+  code.value = `krī("pen", 100, 10);
+patra("Ravi", "pen", 30);
+prativedana();
+darśaya(query("SELECT item, qty FROM stock"));
+anya("python", "print(2 + 3)");
+anya("javascript", "console.log(6 * 7)");
+nidhi_rakṣa("test", "my secret", "test-password-123");
+darśaya(nidhi_paṭha("test", "test-password-123"));
+kavaca("example.com");`;
+  code.rows = 11;
+  let run, ran = false;
+  APPS.ramcode = {title: "RAMCode Python", icon: "code", w: 760, h: 620, render(body) {
+    body.append(box);
+    if (!ran) { ran = true; button.click(); }
+  }};
+  ORDER.push("ramcode");
 
   async function load() {
     await new Promise((resolve, reject) => {
@@ -2554,7 +2504,9 @@ import ramcode`);
     out.textContent = "";
     try {
       if (!run) { button.textContent = "Loading…"; await load(); }
-      run(code.value);
+      const log = console.log;
+      console.log = (...a) => { out.textContent += a.join(" ") + "\n"; };
+      try { run(code.value); } finally { console.log = log; }
     } catch (e) {
       out.textContent = e.message;
     }
@@ -2562,7 +2514,8 @@ import ramcode`);
     button.disabled = false;
   });
 })();
- <script>
+</script>
+<script>
 /* RAMCode Studio add-on for TechWorld (self-contained, additive) */
 (() => {
 "use strict";
@@ -2594,12 +2547,17 @@ button{padding:7px 14px;margin:2px;border:1px solid #5f6368;border-radius:6px;ba
 <h1>RAMCode Studio <small>1.0 beta</small></h1>
 
 <h2>1. Compiler and sandbox</h2>
+<p>Runs in this browser; nothing to download. The code runs when the Studio opens. Press Run to run it again and save stock and invoices.</p>
 <textarea id="code" rows="8" spellcheck="false">sthāpaya total = 0;
 pratyekam n antare [10, 20, 30] {
     sthāpaya total = total + n;
 }
-darśaya("total", total);</textarea>
-<button id="run" type="button">Run</button><pre id="out"></pre>
+darśaya("total", total);
+
+krī("pen", 100, 10);
+patra("Ravi", "pen", 30);
+prativedana();</textarea>
+<button id="run" type="button">Run</button><button id="clear" type="button">Clear saved data</button><pre id="out"></pre>
 
 <h2>2. Encrypted vault</h2>
 <input id="pw" type="password" autocomplete="off" placeholder="Password (12+ characters)">
@@ -2650,7 +2608,7 @@ function addIcon() {
     svg.appendChild(path);
     art.replaceWith(svg);
   }
-  const open = e => { e.preventDefault(); e.stopPropagation(); attach(); $("panel").hidden = false; };
+  const open = e => { e.preventDefault(); e.stopPropagation(); attach(); openPanel(); };
   icon.addEventListener("click", open);
   icon.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") open(e); });
   tile.after(icon);
@@ -2663,11 +2621,22 @@ function addIcon() {
   return true;
 }
 /* TechWorld builds its screen after loading, so keep checking; the button shows only if no icon could be placed */
-const tick = () => { attach(); $("launch").hidden = addIcon(); };
+function addToStart() {
+  const grid = document.querySelector("#start .pgrid");
+  if (!grid || grid.querySelector("#ramcode-start-tile")) return;
+  const b = document.createElement("button");
+  b.id = "ramcode-start-tile"; b.type = "button"; b.className = "ptile";
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4h18v16H3zM7 9l3 3-3 3M13 15h4"/></svg><span>RAMCode Studio</span>';
+  b.onclick = () => { document.getElementById("start").hidden = true; openPanel(); };
+  grid.appendChild(b);
+}
+document.addEventListener("click", addToStart, true);
+const tick = () => { attach(); $("launch").hidden = addIcon(); addToStart(); };
 tick();
 setInterval(tick, 800);
 for (const type of ["keydown", "keyup", "keypress"]) host.addEventListener(type, e => e.stopPropagation());
-$("launch").onclick = () => { $("panel").hidden = false; };
+function openPanel() { $("panel").hidden = false; runCode(false); }
+$("launch").onclick = openPanel;
 $("close").onclick = () => { $("panel").hidden = true; };
 
 /* 1. compiler: RAMCode to JavaScript */
@@ -2689,19 +2658,72 @@ function compile(src) {
 /* sandbox: a throw-away iframe with its own origin and no network, running a worker */
 const SANDBOX = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:">
 <script>
-const body = 'const show=(...a)=>postMessage(a.join(" "));onmessage=e=>{try{new Function("show",e.data)(show)}catch(x){show("error: "+x.message)}postMessage(null)}';
 onmessage = e => {
   if (e.source !== parent) return;
   try {
-    const w = new Worker(URL.createObjectURL(new Blob([body], {type: "text/javascript"})));
-    w.onmessage = m => parent.postMessage({line: m.data}, "*");
+    const w = new Worker(URL.createObjectURL(new Blob(["(" + e.data.lib + ")()"], {type: "text/javascript"})));
+    w.onmessage = m => parent.postMessage(m.data, "*");
     w.onerror = x => { parent.postMessage({line: "error: " + x.message}, "*"); parent.postMessage({line: null}, "*"); };
-    w.postMessage(e.data);
+    w.postMessage({js: e.data.js, db: e.data.db});
   } catch (x) { parent.postMessage({line: "error: " + x.message}, "*"); parent.postMessage({line: null}, "*"); }
 };
 <\/script>`;
+/* runs inside the sandbox worker: RAMCode's built-in functions */
+function ramLibrary() {
+  onmessage = e => {
+    const db = e.data.db || {stock: {}, invoices: [], customers: []};
+    const show = (...a) => postMessage({line: a.map(x => x && typeof x === "object" ? JSON.stringify(x) : String(x)).join(" ")});
+    const money = n => n.toFixed(2);
+    const has = item => Object.prototype.hasOwnProperty.call(db.stock, item);
+    const krī = (item, qty, price) => {
+      if (!(qty > 0) || !(price >= 0)) throw new Error("quantity must be positive and price not negative");
+      db.stock[item] = {qty: (has(item) ? db.stock[item].qty : 0) + qty, price};
+    };
+    const vikrī = (item, qty) => {
+      if (!(qty > 0) || !has(item) || db.stock[item].qty < qty) throw new Error("cannot sell " + qty + " of " + item);
+      db.stock[item].qty -= qty;
+      return qty * db.stock[item].price;
+    };
+    const grāhaka = name => {
+      if (!db.customers.includes(name)) db.customers.push(name);
+      return db.customers.indexOf(name) + 1;
+    };
+    const patra = (name, item, qty) => {
+      const total = vikrī(item, qty);
+      grāhaka(name);
+      db.invoices.push({name, item, qty, total});
+      show("Invoice " + db.invoices.length + ": " + name + ", " + qty + " x " + item + " = " + money(total));
+    };
+    const prativedana = () => {
+      let total = 0;
+      for (const [item, r] of Object.entries(db.stock).sort((a, b) => b[1].qty * b[1].price - a[1].qty * a[1].price)) {
+        show(item + ": " + r.qty + " x " + money(r.price) + " = " + money(r.qty * r.price));
+        total += r.qty * r.price;
+      }
+      show("Total stock value: " + money(total));
+    };
+    const vyāpāra = () => {
+      const sums = new Map();
+      for (const i of db.invoices) sums.set(i.name, (sums.get(i.name) || 0) + i.total);
+      for (const [name, total] of [...sums].sort((a, b) => b[1] - a[1])) show(name + ": " + money(total));
+    };
+    const anveṣa = word => Object.entries(db.stock).filter(([item]) => item.toLowerCase().includes(String(word).toLowerCase()))
+      .map(([item, r]) => [item, r.qty, r.price]);
+    const api = {show, krī, kri: krī, vikrī, vikri: vikrī, grāhaka, grahaka: grāhaka, patra, prativedana,
+      vyāpāra, vyapara: vyāpāra, anveṣa, anvesa: anveṣa, stack: () => [], queue: () => []};
+    try { new Function(...Object.keys(api), e.data.js)(...Object.values(api)); }
+    catch (x) { show("doṣa (error): " + x.message); }
+    postMessage({db});
+    postMessage({line: null});
+  };
+}
+
 let stopRun = () => {};
-$("run").onclick = () => {
+const DATA = "ramcode.data.v1";
+const loadData = () => { try { return JSON.parse(localStorage.getItem(DATA)); } catch { return null; } };
+$("run").onclick = () => runCode(true);
+$("clear").onclick = () => { try { localStorage.removeItem(DATA); } catch {} $("out").textContent = "Saved data cleared."; };
+function runCode(save) {
   stopRun();
   const out = $("out"); out.textContent = "";
   let js;
@@ -2713,17 +2735,18 @@ $("run").onclick = () => {
   const stop = note => { clearTimeout(timer); removeEventListener("message", listen); frame.remove(); if (note) out.textContent += note; };
   const listen = e => {
     if (e.source !== frame.contentWindow) return;
+    if (e.data.db) { if (save) try { localStorage.setItem(DATA, JSON.stringify(e.data.db)); } catch {} return; }
     if (e.data.line === null) return stop();
     if (++lines > 200) return stop("Stopped: too much output");
     out.textContent += e.data.line + "\n";
   };
   stopRun = () => stop();
   addEventListener("message", listen);
-  frame.onload = () => frame.contentWindow.postMessage(js, "*");
+  frame.onload = () => frame.contentWindow.postMessage({js, db: loadData(), lib: ramLibrary.toString()}, "*");
   frame.srcdoc = SANDBOX;
   root.appendChild(frame);
   timer = setTimeout(() => stop("Stopped: ran longer than 3 seconds"), 3000);
-};
+}
 
 /* 2. vault: AES-256-GCM, key from PBKDF2 */
 const VAULT = "ramcode.vault.v1";
@@ -2802,7 +2825,6 @@ $("send").onclick = guard(() => {
   } catch (e) { status.textContent = "Offline mode unavailable (is sw.js uploaded?): " + e.message; }
 })();
 }
-
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
 else start();
 })();
