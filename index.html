@@ -2562,7 +2562,7 @@ import ramcode`);
     button.disabled = false;
   });
 })();
-  <script>
+ <script>
 /* RAMCode Studio add-on for TechWorld (self-contained, additive) */
 (() => {
 "use strict";
@@ -2579,7 +2579,7 @@ root.innerHTML = `
 *{box-sizing:border-box;font-family:system-ui,sans-serif}
 #launch{position:fixed;right:16px;bottom:76px;z-index:2147483646;background:#1a73e8;color:#fff;border:0;border-radius:24px;padding:11px 18px;font-size:14px;cursor:pointer;box-shadow:0 2px 10px #0008}
 #panel{position:fixed;inset:0;z-index:2147483647;background:#202124;color:#e8eaed;overflow:auto;padding:16px}
-#panel[hidden]{display:none}
+#panel[hidden],#launch[hidden]{display:none}
 .wrap{max-width:760px;margin:auto}
 h1{font-size:22px}h2{font-size:16px;margin-top:24px}p{font-size:14px;line-height:1.5}
 textarea,input,pre{width:100%;font:14px monospace;padding:8px;margin:4px 0;background:#303134;color:#e8eaed;border:1px solid #5f6368;border-radius:6px}
@@ -2621,7 +2621,51 @@ darśaya("total", total);</textarea>
 const $ = id => root.getElementById(id);
 const attach = () => { if (!host.isConnected) document.documentElement.appendChild(host); };
 attach();
-new MutationObserver(attach).observe(document.documentElement, {childList: true});
+
+/* desktop icon: copies the Camera icon's look, placed with the other TechWorld icons */
+const leaf = text => [...document.querySelectorAll("body *")].find(el => !el.children.length && el.textContent.trim() === text);
+function addIcon() {
+  if (document.getElementById("ramcode-desktop-icon")) return true;
+  const cam = leaf("Camera"), other = leaf("Virtual Space");
+  if (!cam || !other) return false;
+  let tile = cam;
+  while (tile.parentElement && !tile.parentElement.contains(other)) tile = tile.parentElement;
+  const icon = tile.cloneNode(true);
+  for (const el of [icon, ...icon.querySelectorAll("*")])
+    for (const a of [...el.attributes]) if (a.name === "id" || a.name.startsWith("on") || a.name.startsWith("data-")) el.removeAttribute(a.name);
+  icon.id = "ramcode-desktop-icon";
+  icon.title = "RAMCode Studio";
+  icon.tabIndex = 0;
+  icon.style.cursor = "pointer";
+  const label = [...icon.querySelectorAll("*")].find(el => !el.children.length && el.textContent.trim() === "Camera") || icon;
+  label.textContent = "RAMCode Studio";
+  const art = icon.querySelector("svg, img, i");
+  if (art) {
+    const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), path = document.createElementNS(ns, "path");
+    const box = art.getBoundingClientRect();
+    for (const [k, v] of Object.entries({viewBox: "0 0 24 24", width: box.width || 32, height: box.height || 32, fill: "none",
+      stroke: "currentColor", "stroke-width": 1.8, "stroke-linecap": "round", "stroke-linejoin": "round"})) svg.setAttribute(k, v);
+    if (art.getAttribute("class")) svg.setAttribute("class", art.getAttribute("class"));
+    path.setAttribute("d", "M3 4h18v16H3zM7 9l3 3-3 3M13 15h4");
+    svg.appendChild(path);
+    art.replaceWith(svg);
+  }
+  const open = e => { e.preventDefault(); e.stopPropagation(); attach(); $("panel").hidden = false; };
+  icon.addEventListener("click", open);
+  icon.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") open(e); });
+  tile.after(icon);
+  if (getComputedStyle(tile).position === "absolute") {   /* free spot beside Camera */
+    let col = other;
+    while (col.parentElement && col.parentElement !== tile.parentElement) col = col.parentElement;
+    icon.style.left = col.offsetLeft + "px"; icon.style.top = tile.offsetTop + "px";
+    icon.style.right = icon.style.bottom = "auto";
+  }
+  return true;
+}
+/* TechWorld builds its screen after loading, so keep checking; the button shows only if no icon could be placed */
+const tick = () => { attach(); $("launch").hidden = addIcon(); };
+tick();
+setInterval(tick, 800);
 for (const type of ["keydown", "keyup", "keypress"]) host.addEventListener(type, e => e.stopPropagation());
 $("launch").onclick = () => { $("panel").hidden = false; };
 $("close").onclick = () => { $("panel").hidden = true; };
