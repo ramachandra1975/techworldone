@@ -2296,5 +2296,272 @@ prativedana();</textarea>
   });
 })();
 </script>
+  <script type="text/python" id="rc-py">
+#!/usr/bin/env python3
+"""RAMCode 0.4: a Sanskrit-keyword language. Needs only Python 3.8+.
+Run:  python ramcode.py            (paste code, then type iti on its own line)
+      python ramcode.py file.ram [more.ram ...]
+"""
+import os, re, sys, shutil, sqlite3, subprocess, unicodedata
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
+
+WORDS = {"sthāpaya": "", "darśaya": "show", "yadi": "if", "anyathāyadi": "elif",
+         "anyathā": "else", "yāvat": "while", "pratyekam": "for", "antare": "in",
+         "kārya": "def", "pratidā": "return", "satya": "True", "asatya": "False",
+         "ca": "and", "vā": "or", "na": "not", "virama": "break"}
+
+def plain(s):
+    return "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
+
+WORDS.update({plain(k): v for k, v in list(WORDS.items())})
+TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|#.*|[^\W\d]\w*|.', re.S)
+
+def translate(source):
+    out, depth = [], 0
+    for number, line in enumerate(unicodedata.normalize("NFC", source).splitlines(), 1):
+        parts = [WORDS.get(t, t) for t in TOKEN.findall(line) if not t.startswith("#")]
+        code = "".join(parts).strip().rstrip(";").strip()
+        if code.startswith("}"):
+            depth -= 1
+            code = code[1:].strip()
+        if depth < 0:
+            raise SyntaxError(f"extra }} on line {number}")
+        opens = code.endswith("{")
+        if opens:
+            code = code[:-1].strip() + ":"
+        out.append("    " * depth + (code or "pass"))   # keeps line numbers equal
+        if opens:
+            out.append("    " * (depth + 1) + "pass")
+            depth += 1
+    if depth:
+        raise SyntaxError("missing }")
+    return "\n".join(out)
+
+# ---------- database, BI, ERP ----------
+db = sqlite3.connect("ramcode.db", timeout=30)
+db.execute("CREATE TABLE IF NOT EXISTS stock(item TEXT PRIMARY KEY, qty INTEGER, price REAL)")
+
+def query(sql, *args):
+    with db:
+        return db.execute(sql, args).fetchall()
+
+def krī(item, qty, price):          # buy stock
+    if qty <= 0 or price < 0:
+        raise ValueError("quantity must be positive and price not negative")
+    query("INSERT INTO stock VALUES(?,?,?) ON CONFLICT(item) DO UPDATE SET "
+          "qty=qty+excluded.qty, price=excluded.price", item, qty, price)
+
+def vikrī(item, qty):               # sell stock
+    row = query("SELECT qty, price FROM stock WHERE item=?", item)
+    if qty <= 0 or not row or row[0][0] < qty:
+        raise ValueError(f"cannot sell {qty} of {item}")
+    query("UPDATE stock SET qty=qty-? WHERE item=?", qty, item)
+    return qty * row[0][1]
+
+def prativedana():                  # business report
+    total = 0
+    for item, qty, price in query("SELECT * FROM stock ORDER BY qty*price DESC"):
+        print(f"{item:12} {qty:6} x {price:10.2f} = {qty * price:12.2f}")
+        total += qty * price
+    print(f"Total stock value: {total:.2f}")
+
+# ---------- customers, invoices, search ----------
+db.execute("CREATE TABLE IF NOT EXISTS customer(id INTEGER PRIMARY KEY, name TEXT UNIQUE)")
+db.execute("CREATE TABLE IF NOT EXISTS invoice(id INTEGER PRIMARY KEY, customer INTEGER, "
+           "item TEXT, qty INTEGER, total REAL, day TEXT DEFAULT CURRENT_DATE)")
+
+def grāhaka(name):                  # add or find a customer
+    query("INSERT OR IGNORE INTO customer(name) VALUES(?)", name)
+    return query("SELECT id FROM customer WHERE name=?", name)[0][0]
+
+def patra(name, item, qty):         # invoice: stock and bill are saved together
+    customer = grāhaka(name)
+    with db:
+        row = db.execute("SELECT price FROM stock WHERE item=?", (item,)).fetchone()
+        done = db.execute("UPDATE stock SET qty=qty-? WHERE item=? AND qty>=? AND ?>0",
+                          (qty, item, qty, qty)).rowcount
+        if not done:
+            raise ValueError(f"cannot sell {qty} of {item}")
+        number = db.execute("INSERT INTO invoice(customer,item,qty,total) VALUES(?,?,?,?)",
+                            (customer, item, qty, qty * row[0])).lastrowid
+    print(f"Invoice {number}: {name}, {qty} x {item} = {qty * row[0]:.2f}")
+
+def vyāpāra():                      # sales by customer
+    for name, total in query("SELECT c.name, SUM(i.total) FROM invoice i JOIN customer c "
+                             "ON c.id=i.customer GROUP BY c.id ORDER BY 2 DESC"):
+        print(f"{name:12} {total:12.2f}")
+
+def anveṣa(word):                   # search stock names
+    return query("SELECT item, qty, price FROM stock WHERE instr(lower(item), lower(?))", word)
+
+# ---------- other languages ----------
+def anya(language, code):
+    """Run code in another installed language. It has your full permissions."""
+    flags = {"python": [sys.executable, "-c"], "node": ["node", "-e"],
+             "bash": ["bash", "-c"], "ruby": ["ruby", "-e"]}
+    cmd = flags.get(language)
+    if not cmd or not shutil.which(cmd[0]):
+        print(f"{language} is not available on this computer")
+        return
+    subprocess.run(cmd + [code], timeout=60)
+
+env = {"show": print, "query": query, "krī": krī, "kri": krī, "vikrī": vikrī,
+       "vikri": vikrī, "prativedana": prativedana, "anya": anya,
+       "grāhaka": grāhaka, "grahaka": grāhaka, "patra": patra,
+       "vyāpāra": vyāpāra, "vyapara": vyāpāra, "anveṣa": anveṣa, "anvesa": anveṣa,
+       "stack": list, "queue": deque}
+
+# ---------- nidhi (vault) and kavaca (firewall) ----------
+# Vault needs:  pip install cryptography
+import base64, getpass, hashlib, socket
+db.execute("CREATE TABLE IF NOT EXISTS vault(name TEXT PRIMARY KEY, salt BLOB, data BLOB)")
+
+def _box(password, salt):
+    from cryptography.fernet import Fernet
+    if hasattr(hashlib, "scrypt"):
+        key = hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1, dklen=32)
+    else:                                   # some browser builds lack hashlib.scrypt
+        from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
+        key = Scrypt(salt=salt, length=32, n=2**14, r=8, p=1).derive(password.encode())
+    return Fernet(base64.urlsafe_b64encode(key))
+
+def nidhi_rakṣa(name, secret, password=None):     # store a secret, encrypted
+    password = password or getpass.getpass("Vault password: ")
+    if len(password) < 12:
+        raise ValueError("use a password of at least 12 characters")
+    salt = os.urandom(16)
+    query("INSERT OR REPLACE INTO vault VALUES(?,?,?)",
+          name, salt, _box(password, salt).encrypt(str(secret).encode()))
+
+def nidhi_paṭha(name, password=None):             # read it back
+    password = password or getpass.getpass("Vault password: ")
+    row = query("SELECT salt, data FROM vault WHERE name=?", name)
+    if not row:
+        raise KeyError(name)
+    try:
+        return _box(password, row[0][0]).decrypt(row[0][1]).decode()
+    except ImportError:
+        raise
+    except Exception:
+        raise PermissionError("wrong password or damaged data") from None
+
+_shield = {"on": False, "hosts": set(), "addresses": set()}
+
+def _guard(event, args):
+    if not _shield["on"]:
+        return
+    if event == "socket.getaddrinfo":
+        if args[0] not in _shield["hosts"]:
+            raise PermissionError(f"kavaca blocked {args[0]}")
+    elif event in ("socket.connect", "socket.sendto"):
+        if args[1][0] not in _shield["hosts"] | _shield["addresses"]:
+            raise PermissionError(f"kavaca blocked {args[1][0]}")
+    elif event in ("subprocess.Popen", "os.system", "os.exec", "os.posix_spawn"):
+        raise PermissionError("kavaca blocked starting another program")
+
+sys.addaudithook(_guard)
+
+def kavaca(*hosts):                 # allow only these hosts; lasts until exit
+    if _shield["on"]:
+        raise PermissionError("kavaca is already on and cannot be changed")
+    for host in hosts:
+        for info in socket.getaddrinfo(host, None):
+            _shield["addresses"].add(info[4][0])
+        _shield["hosts"].add(host)
+    _shield["on"] = True
+
+env.update({"nidhi_rakṣa": nidhi_rakṣa, "nidhi_raksa": nidhi_rakṣa,
+            "nidhi_paṭha": nidhi_paṭha, "nidhi_patha": nidhi_paṭha, "kavaca": kavaca})
+
+def run(source):
+    try:
+        exec(compile(translate(source), "<ramcode>", "exec"), env)
+    except Exception as e:
+        print(f"doṣa (error): {type(e).__name__}: {e}")
+
+def run_many(files):
+    """Run each file as its own process, at most one per processor core at a time."""
+    def one(path):
+        r = subprocess.run([sys.executable, __file__, path], capture_output=True,
+                           text=True, encoding="utf-8", errors="replace",
+                           env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+        return path, r.stdout + r.stderr
+    with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
+        for path, output in pool.map(one, files):
+            print(f"--- {path} ---\n{output}", end="")
+
+def main():
+    if len(sys.argv) > 2:
+        return run_many(sys.argv[1:])
+    if len(sys.argv) > 1:
+        with open(sys.argv[1], encoding="utf-8") as f:
+            return run(f.read())
+    print("RAMCode 0.4. Paste code, then type iti to run. Type exit to quit.")
+    lines = []
+    while True:
+        try:
+            line = input("... " if lines else "ram> ")
+        except (EOFError, KeyboardInterrupt):
+            break
+        if line.strip() == "exit" and not lines:
+            break
+        if line.strip() == "iti":
+            run("\n".join(lines))
+            lines = []
+        else:
+            lines.append(line)
+
+if __name__ == "__main__":
+    main()
+</script>
+<script>
+(() => {
+  const box = document.createElement("section");
+  box.style.cssText = "max-width:700px;margin:2em auto;padding:1em";
+  box.innerHTML = '<h2>RAMCode Playground</h2>' +
+    '<textarea rows="8" style="width:100%;box-sizing:border-box;font-family:monospace"></textarea>' +
+    '<p><button type="button">Run</button></p>' +
+    '<pre style="white-space:pre-wrap;border:1px solid #999;padding:8px"></pre>';
+  document.body.appendChild(box);
+  const code = box.querySelector("textarea"), button = box.querySelector("button"),
+        out = box.querySelector("pre");
+  code.value = 'krī("pen", 100, 10);\npatra("Ravi", "pen", 30);\nprativedana();';
+  let run;
+
+  async function load() {
+    await new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
+      s.onload = resolve;
+      s.onerror = () => reject(new Error("Could not download Pyodide"));
+      document.head.appendChild(s);
+    });
+    const py = await loadPyodide();
+    await py.loadPackage(["sqlite3", "cryptography"]);
+    py.setStdout({ batched: t => out.textContent += t + "\n" });
+    py.FS.writeFile("ramcode.py", document.getElementById("rc-py").textContent.trimStart());
+    py.runPython(`
+import sys, getpass, js
+sys.path.insert(0, '.')
+getpass.getpass = lambda prompt='': js.prompt(prompt) or ''
+import ramcode`);
+    run = py.globals.get("ramcode").run;
+  }
+
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    out.textContent = "";
+    try {
+      if (!run) { button.textContent = "Loading…"; await load(); }
+      run(code.value);
+    } catch (e) {
+      out.textContent = e.message;
+    }
+    button.textContent = "Run";
+    button.disabled = false;
+  });
+})();
+</script>
 </body>
 </html>
