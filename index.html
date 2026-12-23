@@ -2562,6 +2562,206 @@ import ramcode`);
     button.disabled = false;
   });
 })();
+  <script>
+/* RAMCode Studio add-on for TechWorld (self-contained, additive) */
+(() => {
+"use strict";
+if (window.__ramcodeStudio) return;
+window.__ramcodeStudio = true;
+
+function start() {
+const host = document.createElement("div");
+host.id = "ramcode-studio-host";
+const root = host.attachShadow({mode: "open"});
+root.innerHTML = `
+<style>
+:host{all:initial}
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+#launch{position:fixed;right:16px;bottom:76px;z-index:2147483646;background:#1a73e8;color:#fff;border:0;border-radius:24px;padding:11px 18px;font-size:14px;cursor:pointer;box-shadow:0 2px 10px #0008}
+#panel{position:fixed;inset:0;z-index:2147483647;background:#202124;color:#e8eaed;overflow:auto;padding:16px}
+#panel[hidden]{display:none}
+.wrap{max-width:760px;margin:auto}
+h1{font-size:22px}h2{font-size:16px;margin-top:24px}p{font-size:14px;line-height:1.5}
+textarea,input,pre{width:100%;font:14px monospace;padding:8px;margin:4px 0;background:#303134;color:#e8eaed;border:1px solid #5f6368;border-radius:6px}
+textarea,input,pre{font-family:monospace}
+pre{white-space:pre-wrap;min-height:2.4em}
+button{padding:7px 14px;margin:2px;border:1px solid #5f6368;border-radius:6px;background:#303134;color:#e8eaed;cursor:pointer;font-size:14px}
+#close{float:right}
+</style>
+<button id="launch" type="button">RAMCode Studio</button>
+<div id="panel" hidden role="dialog" aria-label="RAMCode Studio"><div class="wrap">
+<button id="close" type="button">Close</button>
+<h1>RAMCode Studio <small>1.0 beta</small></h1>
+
+<h2>1. Compiler and sandbox</h2>
+<textarea id="code" rows="8" spellcheck="false">sthāpaya total = 0;
+pratyekam n antare [10, 20, 30] {
+    sthāpaya total = total + n;
+}
+darśaya("total", total);</textarea>
+<button id="run" type="button">Run</button><pre id="out"></pre>
+
+<h2>2. Encrypted vault</h2>
+<input id="pw" type="password" autocomplete="off" placeholder="Password (12+ characters)">
+<textarea id="secret" rows="3" placeholder="Secret note"></textarea>
+<button id="lock" type="button">Encrypt and save</button><button id="unlock" type="button">Open</button><pre id="vmsg"></pre>
+
+<h2>3. Multi-search</h2>
+<input id="q" placeholder="Search words"><div id="engines"></div>
+
+<h2>4. Peer-to-peer message</h2>
+<p>A presses Invite and sends the code to B. B pastes it, presses Answer and sends the new code back. A pastes that and presses Connect. Peers can see each other’s IP address.</p>
+<button id="invite" type="button">Invite</button><button id="answer" type="button">Answer</button><button id="connect" type="button">Connect</button>
+<textarea id="signal" rows="3" placeholder="Connection code"></textarea>
+<input id="msg" placeholder="Message"><button id="send" type="button">Send</button><pre id="chat"></pre>
+
+<h2>5. Offline and auto-update</h2><pre id="status">Checking…</pre>
+</div></div>`;
+
+const $ = id => root.getElementById(id);
+const attach = () => { if (!host.isConnected) document.documentElement.appendChild(host); };
+attach();
+new MutationObserver(attach).observe(document.documentElement, {childList: true});
+for (const type of ["keydown", "keyup", "keypress"]) host.addEventListener(type, e => e.stopPropagation());
+$("launch").onclick = () => { $("panel").hidden = false; };
+$("close").onclick = () => { $("panel").hidden = true; };
+
+/* 1. compiler: RAMCode to JavaScript */
+const WORDS = {"sthāpaya":"var","darśaya":"show","yāvat":"while","kārya":"function","pratidā":"return",
+  "satya":"true","asatya":"false","ca":"&&","vā":"||","na":"!","virama":"break","anyathā":"else"};
+const plain = s => s.normalize("NFD").replace(/\p{M}/gu, "");
+for (const [k, v] of Object.entries(WORDS)) WORDS[plain(k)] = v;
+function compile(src) {
+  return src.normalize("NFC").split("\n").map(line => {
+    const s = (line.match(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|#.*|[\p{L}_][\p{L}\p{M}\p{N}_]*|[\s\S]/gu) || [])
+      .filter(t => t[0] !== "#").map(t => Object.hasOwn(WORDS, t) ? WORDS[t] : t).join("");
+    return s.replace(/\b(anyath[aā]yadi)(?![\p{L}])\s*(.*?)\s*\{\s*$/u, "else if ($2) {")
+      .replace(/(^|\s|\})yadi\s+(.*?)\s*\{\s*$/u, "$1if ($2) {")
+      .replace(/(^|\s)while\s+(.*?)\s*\{\s*$/u, "$1while ($2) {")
+      .replace(/(^|\s)pratyekam\s+([\p{L}\p{M}\p{N}_]+)\s+antare\s+(.*?)\s*\{\s*$/u, "$1for (var $2 of $3) {");
+  }).join("\n");
+}
+
+/* sandbox: a throw-away iframe with its own origin and no network, running a worker */
+const SANDBOX = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:">
+<script>
+const body = 'const show=(...a)=>postMessage(a.join(" "));onmessage=e=>{try{new Function("show",e.data)(show)}catch(x){show("error: "+x.message)}postMessage(null)}';
+onmessage = e => {
+  if (e.source !== parent) return;
+  try {
+    const w = new Worker(URL.createObjectURL(new Blob([body], {type: "text/javascript"})));
+    w.onmessage = m => parent.postMessage({line: m.data}, "*");
+    w.onerror = x => { parent.postMessage({line: "error: " + x.message}, "*"); parent.postMessage({line: null}, "*"); };
+    w.postMessage(e.data);
+  } catch (x) { parent.postMessage({line: "error: " + x.message}, "*"); parent.postMessage({line: null}, "*"); }
+};
+<\/script>`;
+let stopRun = () => {};
+$("run").onclick = () => {
+  stopRun();
+  const out = $("out"); out.textContent = "";
+  let js;
+  try { js = compile($("code").value); } catch (x) { out.textContent = x.message; return; }
+  const frame = document.createElement("iframe");
+  frame.setAttribute("sandbox", "allow-scripts");
+  frame.style.display = "none";
+  let lines = 0, timer;
+  const stop = note => { clearTimeout(timer); removeEventListener("message", listen); frame.remove(); if (note) out.textContent += note; };
+  const listen = e => {
+    if (e.source !== frame.contentWindow) return;
+    if (e.data.line === null) return stop();
+    if (++lines > 200) return stop("Stopped: too much output");
+    out.textContent += e.data.line + "\n";
+  };
+  stopRun = () => stop();
+  addEventListener("message", listen);
+  frame.onload = () => frame.contentWindow.postMessage(js, "*");
+  frame.srcdoc = SANDBOX;
+  root.appendChild(frame);
+  timer = setTimeout(() => stop("Stopped: ran longer than 3 seconds"), 3000);
+};
+
+/* 2. vault: AES-256-GCM, key from PBKDF2 */
+const VAULT = "ramcode.vault.v1";
+const enc = new TextEncoder(), b64 = a => { let s = ""; for (const c of new Uint8Array(a)) s += String.fromCharCode(c); return btoa(s); },
+      un = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function key(pw, salt) {
+  const base = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2", salt, iterations:600000, hash:"SHA-256"}, base,
+    {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+}
+$("lock").onclick = async () => {
+  try {
+    if ($("pw").value.length < 12) throw new Error("Use at least 12 characters");
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const data = await crypto.subtle.encrypt({name:"AES-GCM", iv}, await key($("pw").value, salt), enc.encode($("secret").value));
+    localStorage.setItem(VAULT, JSON.stringify({salt:b64(salt), iv:b64(iv), data:b64(data)}));
+    $("secret").value = $("pw").value = ""; $("vmsg").textContent = "Saved, encrypted, in this browser.";
+  } catch (e) { $("vmsg").textContent = e.message; }
+};
+$("unlock").onclick = async () => {
+  try {
+    const v = JSON.parse(localStorage.getItem(VAULT));
+    const data = await crypto.subtle.decrypt({name:"AES-GCM", iv:un(v.iv)}, await key($("pw").value, un(v.salt)), un(v.data));
+    $("secret").value = new TextDecoder().decode(data); $("pw").value = ""; $("vmsg").textContent = "Opened.";
+  } catch { $("vmsg").textContent = "Nothing saved, or wrong password."; }
+};
+
+/* 3. search: opens the engine you choose */
+for (const [name, url] of [["Google","https://www.google.com/search?q="],["Bing","https://www.bing.com/search?q="],
+  ["DuckDuckGo","https://duckduckgo.com/?q="],["Wikipedia","https://en.wikipedia.org/w/index.php?search="],
+  ["GitHub","https://github.com/search?q="]]) {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = name;
+  b.onclick = () => window.open(url + encodeURIComponent($("q").value), "_blank", "noopener,noreferrer");
+  $("engines").appendChild(b);
+}
+
+/* 4. peer to peer: encrypted WebRTC data channel */
+let pc, ch;
+const say = t => $("chat").textContent += t + "\n";
+function peer() {
+  if (pc) pc.close();
+  pc = new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+  pc.ondatachannel = e => wire(e.channel);
+}
+function wire(c) { ch = c; c.onopen = () => say("Connected"); c.onmessage = e => say("Peer: " + e.data); }
+async function publish(desc) {
+  await pc.setLocalDescription(desc);
+  await new Promise(done => {
+    if (pc.iceGatheringState === "complete") return done();
+    pc.addEventListener("icegatheringstatechange", () => pc.iceGatheringState === "complete" && done());
+    setTimeout(done, 4000);
+  });
+  $("signal").value = btoa(JSON.stringify(pc.localDescription));
+}
+const read = () => JSON.parse(atob($("signal").value.trim()));
+const guard = f => async () => { try { await f(); } catch (e) { say("Error: " + e.message); } };
+$("invite").onclick = guard(async () => { peer(); wire(pc.createDataChannel("chat")); await publish(await pc.createOffer()); });
+$("answer").onclick = guard(async () => { const offer = read(); peer(); await pc.setRemoteDescription(offer); await publish(await pc.createAnswer()); });
+$("connect").onclick = guard(async () => pc.setRemoteDescription(read()));
+$("send").onclick = guard(() => {
+  if (!ch || ch.readyState !== "open") throw new Error("Not connected yet");
+  ch.send($("msg").value); say("You: " + $("msg").value); $("msg").value = "";
+});
+
+/* 5. offline use and updates: keeps any service worker the site already has */
+(async () => {
+  const status = $("status");
+  if (!("serviceWorker" in navigator) || location.protocol === "file:") {
+    status.textContent = "Needs to be opened from your website (HTTPS)."; return;
+  }
+  try {
+    const old = await navigator.serviceWorker.getRegistration();
+    if (old) { await old.update().catch(() => {}); status.textContent = "This site already has a service worker; it was left in place."; return; }
+    await navigator.serviceWorker.register("sw.js");
+    status.textContent = "Ready. New versions load when online; works offline after a reload.";
+  } catch (e) { status.textContent = "Offline mode unavailable (is sw.js uploaded?): " + e.message; }
+})();
+}
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+else start();
+})();
 </script>
 </body>
 </html>
