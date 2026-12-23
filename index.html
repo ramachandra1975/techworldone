@@ -2095,7 +2095,156 @@ ORDER.push('space');
 })();
 </script>
 <!-- TECHWORLD ADD-ONS END -->
+  <style id="tw-fix">
+/* 1. Bring the desktop icons back (an earlier rule hid all but one) */
+#icons .dico:not([data-a="sense"]){display:flex!important}
+
+/* 2. One tidy top bar: Menu, name, Customize, Desktop, Sign out */
+#twbar{position:absolute;top:0;left:0;right:0;height:44px;z-index:28;display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:0 14px;pointer-events:none}
+#twbar>*{pointer-events:auto}
+#twbar button,#twbar span{height:32px;display:inline-flex;align-items:center;padding:0 16px;border-radius:16px;font:600 13px system-ui,sans-serif;white-space:nowrap}
+#twbar button{border:1px solid rgba(255,255,255,.35);background:rgba(10,25,60,.55);color:#fff;backdrop-filter:blur(8px);cursor:pointer}
+#twbar button:hover{background:rgba(255,255,255,.22)}
+#twbar button.on{background:#d8a84e;border-color:#d8a84e;color:#17120c}
+#twbar .who{background:rgba(255,255,255,.14);color:#fff}
+@media(max-width:600px){#twbar{gap:4px;padding:0 6px}#twbar button,#twbar span{padding:0 10px;font-size:12px}}
+#wins{top:44px!important}
+.twn-top{display:none!important}
+.twn-mid{padding-top:72px!important}
+#twstack{display:none!important}
+
+/* 3. Desktop view: icons in a neat grid, top left. Home view: centred under the search box */
+body:not(.tw-home) #desk #icons{left:12px!important;right:auto!important;top:76px!important;transform:none!important;width:auto!important;display:grid!important;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,94px);grid-auto-columns:92px;justify-content:start;overflow:visible!important}
+#desk #icons{opacity:1!important;animation:none!important}
+
+/* 4. Introduction page */
+#twx{background:linear-gradient(#f3ead6,#fffdf8 320px);font-family:Georgia,"Times New Roman",serif;color:#1d2433}
+#twx main{max-width:820px;padding-bottom:40px}
+#twx .hero{text-align:center;padding:34px 0 6px}
+#twx .hero>div{width:88px;height:88px;margin:0 auto 14px;filter:drop-shadow(0 6px 14px #1d5bff55)}
+#twx h1{font-size:clamp(28px,5vw,42px);line-height:1.2;text-align:center;color:#14233f;margin:6px 0 10px}
+#twx .lede{text-align:center;color:#5b6475;font-size:18px;max-width:620px;margin:0 auto 24px}
+#twx h2{font-size:24px;color:#14233f;margin:34px 0 8px;padding-bottom:6px;border-bottom:2px solid #e3c98a}
+#twx p,#twx li{font-size:17px}
+#twx table{border-collapse:collapse;width:100%;margin:10px 0;font:15px/1.5 system-ui,sans-serif;background:#fff}
+#twx th{background:#f3e7c6;text-align:left}
+#twx td,#twx th{border:1px solid #e3d5ae;padding:8px 10px}
+#twx .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-bottom:1px solid #e3d5ae;z-index:3;font:14px system-ui,sans-serif}
+#twx button{border-radius:20px;font-weight:600}
+#twx [data-a="go"]{background:#14233f;color:#fff}
+#twx select{font:13px system-ui;border:1px solid #999;border-radius:6px;padding:4px;background:#fff;color:#111;max-width:200px}
+#twx .prog{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#d8a84e;transform-origin:left;transition:transform 12s linear}
+</style>
+
+<script id="tw-fix-js">
+(()=>{
+const $1=s=>document.querySelector(s);
+
+/* ---------- A. top bar, desktop mode, Start-menu entries ---------- */
+function sync(){
+  const ov=$1('#twnt'),d=$1('#desk'),home=!!(ov&&!ov.hidden&&d&&!d.hidden);
+  document.body.classList.toggle('tw-home',home);
+  const b=$1('#twbar [data-b="desk"]');if(b)b.classList.toggle('on',!home);
+}
+function mkBar(){
+  $1('#twbar')?.remove();
+  const b=document.createElement('div');b.id='twbar';
+  b.innerHTML='<button data-b="menu">Menu</button><span class="who">'+esc(S.name)+'</span><button data-b="cust">Customize</button><button data-b="desk">Desktop</button><button data-b="out">Sign out</button>';
+  b.addEventListener('pointerdown',e=>{if(e.target.dataset.b==='menu')e.stopPropagation()});
+  b.onclick=e=>{
+    const k=e.target.dataset.b,ov=$1('#twnt');if(!k)return;
+    if(k==='menu')$1('#startbtn').click();
+    else if(k==='out')signOut();
+    else if(k==='cust'){if(!ov||ov.hidden)$1('#twhome')?.click();setTimeout(()=>$1('#twnt [data-a="cust"]')?.click(),0)}
+    else if(k==='desk'&&ov&&!ov.hidden)ov.querySelector('[data-a="desk"]')?.click();
+    sync();
+  };
+  $1('#desk').appendChild(b);sync();
+}
+const _s=start;start=function(n,r){_s(n,r);mkBar()};
+
+const fromStack=re=>()=>[...document.querySelectorAll('#twstack button')].find(y=>re.test(y.textContent))?.click();
+const EX=[['Home page','globe',()=>$1('#twhome')?.click()],['Introduction & Architecture','globe',fromStack(/^Introduction/)],['Sanskrit AI Test','om',fromStack(/Sanskrit AI Test/)],['Grammar Logic Lab','om',fromStack(/Grammar Logic/)],['Three-Way Test','om',fromStack(/Three-Way/)]];
+const _rd=renderDesk;
+renderDesk=function(){
+  _rd();
+  const st=$1('#start'),foot=st&&st.querySelector('.sfoot');if(!foot)return;
+  const w=document.createElement('div');
+  w.innerHTML='<b style="display:block;margin-top:14px">Home, guides and tests</b><div class="pgrid" style="margin-top:8px">'+EX.map((x,i)=>'<button class="ptile" data-ex="'+i+'">'+ico(x[1],30)+'<span>'+esc(x[0])+'</span></button>').join('')+'</div>';
+  w.onclick=e=>{const b=e.target.closest('[data-ex]');if(!b)return;st.hidden=true;EX[+b.dataset.ex][2]()};
+  foot.before(w);
+};
+const desk=$1('#desk');
+if(desk)new MutationObserver(sync).observe(desk,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+
+/* ---------- B. introduction page ---------- */
+const page=$1('#twx');if(!page)return;
+const main=page.querySelector('main'),h1=main.querySelector('h1'),bar=main.querySelector('.bar');
+
+const hero=document.createElement('div');hero.className='hero';hero.innerHTML='<div>'+logo()+'</div>';
+h1.before(hero);
+const lede=document.createElement('p');lede.className='lede';
+lede.textContent='A plain-English guide to what this prototype is for, how it works, and how to say its Sanskrit terms.';
+h1.after(lede);
+
+const TERMS=[
+['Sanskrit','SAN-skrit','The classical language of India','San-skrit'],
+['Devanagari','day-vuh-NAH-guh-ree','The script used to write Sanskrit and Hindi','Day-va-naa-ga-ree'],
+['Śaṅkarācārya','SHUN-kuh-rah-CHAR-yuh','Philosopher, usually dated to about the 8th century','Shankaraachaarya'],
+['Advaita Vedānta','ad-VY-tuh vay-DAHN-tuh','A school of thought about knowledge and the self','Ad-vye-ta Vay-daan-ta'],
+['Upaniṣad','oo-PAH-nee-shud','A philosophical text','Oopanishad'],
+['Bhagavad Gītā','BUH-guh-vud GEE-tah','A well-known philosophical poem','Bhagavad Geeta'],
+['Pāṇini','PAH-nee-nee','Author of an early rule-based grammar of Sanskrit','Paa-nee-nee'],
+['Piṅgala','PING-guh-luh','Early scholar of verse patterns','Ping-ga-la'],
+['Śikṣā','SHEEK-shah','The study of pronunciation','Sheek-shaa'],
+['Nyāya','NYAH-yuh','The tradition of logic','Nyaa-ya'],
+['sandhi','SUN-dee','Rules for joining sounds','sun-dee'],
+['mātrā','MAH-trah','A unit of sound length','maa-traa'],
+['laghu / guru','LUH-goo / GOO-roo','Light / heavy syllable','luh-goo, goo-roo']];
+const pron=document.createElement('div');pron.className='pron';
+pron.innerHTML='<h2>How to say the words</h2><p>These are approximate English respellings. Capital letters show the stressed part. Press Listen to hear one with the voice you choose in the top bar.</p><table><tr><th>Word</th><th>Say it like</th><th>Meaning</th><th></th></tr>'+
+  TERMS.map((t,i)=>'<tr><td>'+t[0]+'</td><td>'+t[1]+'</td><td>'+t[2]+'</td><td><button data-l="'+i+'">Listen</button></td></tr>').join('')+'</table>';
+const tc=[...main.querySelectorAll('h2')].find(h=>/Test cases/.test(h.textContent));
+(tc?tc.before.bind(tc):main.append.bind(main))(pron);
+
+/* voice picker and read-aloud with respelling */
+const sel=document.createElement('select');sel.setAttribute('aria-label','Voice');bar.append(sel);
+let vs=[],first=true;
+function loadVoices(){
+  vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+  sel.innerHTML=vs.length?vs.map((v,i)=>'<option value="'+i+'">'+esc(v.name)+' ('+esc(v.lang)+')</option>').join(''):'<option>Default voice</option>';
+  if(first&&vs.length){let i=vs.findIndex(v=>/^en-GB/i.test(v.lang));if(i<0)i=vs.findIndex(v=>/^en-US/i.test(v.lang));if(i>=0)sel.value=i;first=false}
+}
+loadVoices();speechSynthesis.onvoiceschanged=loadVoices;
+const REP=[[/Ādi Śaṅkarācārya/g,'Aadi Shankaraachaarya'],[/Śaṅkarācārya/g,'Shankaraachaarya'],[/Advaita Vedānta/g,'Ad-vye-ta Vay-daanta'],[/Upaniṣads?/g,'Oopanishads'],[/Brahma Sūtras?/g,'Brahma Sootras'],[/Bhagavad Gītā/g,'Bhagavad Geeta'],[/Pāṇini/g,'Paa-nee-nee'],[/Śikṣā/g,'Sheek-shaa'],[/Vedāṅgas?/g,'Vay-daang-gas'],[/Devanagari/g,'Day-va-naa-ga-ree'],[/Brahmi/g,'Braa-mee'],[/Grantha/g,'Gran-tha'],[/Piṅgala/g,'Ping-ga-la'],[/Nyāya/g,'Nyaa-ya'],[/mātrās?/gi,'maa-traas'],[/\bMLU\b/g,'M L U'],[/\bLU\b/g,'L U'],[/\bAI\b/g,'A I'],[/\bIAST\b/g,'I A S T']];
+const respell=t=>REP.reduce((s,[a,b])=>s.replace(a,b),t.normalize('NFC')).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function utter(t){const v=vs[+sel.value],u=new SpeechSynthesisUtterance(respell(t));if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.rate=.92;speechSynthesis.speak(u)}
+page.addEventListener('click',e=>{
+  const l=e.target.closest('[data-l]');
+  if(l){speechSynthesis.cancel();utter(TERMS[+l.dataset.l][3]);return}
+  if(!e.target.closest('[data-a="read"]'))return;
+  e.stopImmediatePropagation();e.stopPropagation();
+  if(speechSynthesis.speaking){speechSynthesis.cancel();return}
+  let nodes=[...main.querySelectorAll('h1,h2,p,li')].filter(n=>!n.closest('.bar,.pron,.hero'));
+  const cut=nodes.findIndex(n=>/^Test cases/.test(n.textContent));if(cut>0)nodes=nodes.slice(0,cut);
+  nodes.forEach(n=>utter(n.textContent));
+},true);
+
+/* stay for a few seconds, then go on; any touch, key or scroll keeps the page open */
+const prog=document.createElement('div'),note=document.createElement('span');
+prog.className='prog';bar.append(note,prog);
+let left=12,timer=null;
+const stop=()=>{if(!timer)return;clearInterval(timer);timer=null;note.textContent='';prog.style.display='none'};
+['pointerdown','keydown','wheel','touchstart'].forEach(ev=>page.addEventListener(ev,stop,{passive:true}));
+setTimeout(()=>{
+  if(page.hidden)return;
+  prog.style.transform='scaleX(0)';
+  timer=setInterval(()=>{
+    left--;note.textContent='Continuing in '+left+' s. Touch anything to stay.';
+    if(left<=0){stop();page.querySelector('[data-a="go"]').click()}
+  },1000);
+},4300);
+})();
+</script>
 </body>
 </html> 
-</body>
-</html>
