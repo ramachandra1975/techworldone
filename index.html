@@ -3019,5 +3019,130 @@ $("#mine").onclick = async () => { $("#myout").textContent = await runRam($("tex
 document.body.append(host);
 })();
 </script>
+<!-- TECHWORLD WORKSPACE START -->
+<script>
+(()=>{
+/* no default password: visitors create their own administrator */
+if(db.users.admin&&db.users.admin.def){delete db.users.admin;save()}
+const oldLogin=showLogin;
+showLogin=function(){if(!Object.keys(db.users).length){$('#desk').hidden=true;$('#login').hidden=false;showSetup();return}oldLogin()};
+
+const te=new TextEncoder();
+let folder=null;
+async function put(name,blob){
+  if(folder){try{const h=await folder.getFileHandle(name,{create:true}),w=await h.createWritable();await w.write(blob);await w.close();return toast('Saved to '+folder.name,name,'ok')}catch(e){toast('Folder save failed','Downloading instead.','warn')}}
+  download(name,blob,blob.type);
+}
+async function saveAs(name,blob){
+  if(!window.showSaveFilePicker)return download(name,blob,blob.type);
+  try{const h=await showSaveFilePicker({suggestedName:name}),w=await h.createWritable();await w.write(blob);await w.close()}catch(e){if(e.name!=='AbortError')toast('Not saved',e.message,'bad')}
+}
+/* .docx = a ZIP of XML files */
+const crc=u=>{let c=-1;for(const b of u){c^=b;for(let i=0;i<8;i++)c=c>>>1^(0xEDB88320&-(c&1))}return ~c>>>0};
+function zip(files){
+  const out=[],dir=[];let off=0;
+  const rec=a=>new Uint8Array(a.flatMap(([v,n])=>Array.from({length:n},(_,i)=>v>>>8*i&255)));
+  for(const[n,s]of files){
+    const nm=te.encode(n),d=te.encode(s),m=[[20,2],[0x800,2],[0,2],[0,4],[crc(d),4],[d.length,4],[d.length,4],[nm.length,2],[0,2]];
+    out.push(rec([[0x04034b50,4],...m]),nm,d);
+    dir.push(rec([[0x02014b50,4],[20,2],...m,[0,2],[0,2],[0,2],[0,4],[off,4]]),nm);
+    off+=30+nm.length+d.length;
+  }
+  const size=dir.reduce((a,x)=>a+x.length,0);
+  return new Blob([...out,...dir,rec([[0x06054b50,4],[0,4],[files.length,2],[files.length,2],[size,4],[off,4],[0,2]])],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+function docx(text){
+  const x=s=>s.replace(/[\x00-\x08\x0b-\x1f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const R='http://schemas.openxmlformats.org/';
+  return zip([
+   ['[Content_Types].xml',`<Types xmlns="${R}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`],
+   ['_rels/.rels',`<Relationships xmlns="${R}package/2006/relationships"><Relationship Id="r1" Type="${R}officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`],
+   ['word/document.xml',`<w:document xmlns:w="${R}wordprocessingml/2006/main"><w:body>${text.split('\n').map(l=>`<w:p><w:r><w:t xml:space="preserve">${x(l)}</w:t></w:r></w:p>`).join('')}</w:body></w:document>`]]);
+}
+/* PDF: pages are drawn on a canvas, so Devanagari works; text is not selectable */
+function pdf(text){
+  const c=document.createElement('canvas');c.width=1240;c.height=1754;const g=c.getContext('2d');
+  const lines=[];g.font='26px monospace';
+  for(const p of text.split('\n')){let l='';for(const ch of p){if(g.measureText(l+ch).width>1060){lines.push(l);l=''}l+=ch}lines.push(l)}
+  const imgs=[];
+  for(let i=0;i<lines.length;i+=43){g.fillStyle='#fff';g.fillRect(0,0,1240,1754);g.fillStyle='#111';g.font='26px monospace';lines.slice(i,i+43).forEach((l,k)=>g.fillText(l,90,120+k*36));imgs.push(atob(c.toDataURL('image/jpeg',.92).split(',')[1]))}
+  const objs=['<</Type/Catalog/Pages 2 0 R>>',`<</Type/Pages/Count ${imgs.length}/Kids[${imgs.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>`];
+  imgs.forEach((d,i)=>{const n=3+i*3,s='q 595 0 0 842 0 0 cm /I Do Q';
+    objs.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I ${n+2} 0 R>>>>/Contents ${n+1} 0 R>>`,`<</Length ${s.length}>>stream\n${s}\nendstream`,`<</Type/XObject/Subtype/Image/Width 1240/Height 1754/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${d.length}>>stream\n${d}\nendstream`)});
+  let out='%PDF-1.4\n';const at=objs.map((o,i)=>{const p=out.length;out+=`${i+1} 0 obj\n${o}\nendobj\n`;return p});
+  const x=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n${at.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size ${objs.length+1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;
+  return new Blob([Uint8Array.from(out,ch=>ch.charCodeAt(0))],{type:'application/pdf'});
+}
+/* audio conversion */
+async function pcm(blob){const a=new AudioContext(),b=await a.decodeAudioData(await blob.arrayBuffer());a.close();return{rate:b.sampleRate,s:Int16Array.from(b.getChannelData(0),v=>Math.max(-1,Math.min(1,v))*32767)}}
+async function wav(blob){
+  const{rate,s}=await pcm(blob),h=new DataView(new ArrayBuffer(44)),t=(o,v)=>[...v].forEach((c,i)=>h.setUint8(o+i,c.charCodeAt(0)));
+  t(0,'RIFF');h.setUint32(4,36+s.length*2,true);t(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,rate,true);h.setUint32(28,rate*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);t(36,'data');h.setUint32(40,s.length*2,true);
+  return new Blob([h,s],{type:'audio/wav'});
+}
+async function mp3(blob){
+  if(!window.lamejs)await new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';e.onload=ok;e.onerror=no;document.head.append(e)});
+  const{rate,s}=await pcm(blob),enc=new lamejs.Mp3Encoder(1,rate,128),parts=[];
+  for(let i=0;i<s.length;i+=1152)parts.push(enc.encodeBuffer(s.subarray(i,i+1152)));
+  parts.push(enc.flush());return new Blob(parts,{type:'audio/mpeg'});
+}
+const pick=list=>list.find(t=>MediaRecorder.isTypeSupported(t))||'';
+const ext=t=>t.includes('mp4')?'mp4':'webm';
+
+IC.repo='<path d="M5 4h12l2 2v14H5zM8 4v6h7V4M8 20v-6h8v6"/>';
+APPS.work={title:'Workspace',icon:'repo',w:860,h:620,render(b){
+  let mic,rec,clip,stopped=false,timer;
+  tabs(b,[
+  ['Repository',c=>{
+    c.innerHTML=`<div class="row"><input id="n" value="untitled.ram" style="flex:1"><button id="s" class="pri">Save</button><button id="as">Save as</button><button id="f">Choose folder</button></div>
+    <textarea id="t" class="code" style="height:230px" spellcheck="false"></textarea>
+    <div class="row"><button id="w">Word</button><button id="p">PDF</button><label><input type="checkbox" id="ap"> Also make a PDF on every Save</label><label>Text size <input id="z" type="range" min="12" max="28" value="14"></label></div><h3>Saved files</h3><div id="l"></div>`;
+    const q=s=>c.querySelector(s),repo=db.repo||(db.repo={}),base=()=>q('#n').value.replace(/\.\w+$/,'')||'untitled';
+    const list=()=>q('#l').innerHTML=Object.keys(repo).map(k=>`<div class="frow"><span class="n">${esc(k)}</span><span class="s">v${repo[k].length}</span><button data-k="${esc(k)}">Open</button></div>`).join('')||'<small>Nothing saved yet.</small>';
+    const keep=()=>{const n=q('#n').value.trim()||'untitled.ram',v=Object.hasOwn(repo,n)?repo[n]:(repo[n]=[]);if(v.at(-1)!==q('#t').value){v.push(q('#t').value);if(v.length>10)v.shift();save()}list();return n};
+    q('#t').oninput=()=>{clearTimeout(timer);timer=setTimeout(keep,1500)};
+    q('#s').onclick=async()=>{const n=keep();await put(n,new Blob([q('#t').value],{type:'text/plain'}));if(q('#ap').checked)await put(base()+'.pdf',pdf(q('#t').value))};
+    q('#as').onclick=()=>saveAs(q('#n').value,new Blob([q('#t').value],{type:'text/plain'}));
+    q('#f').onclick=async()=>{if(!window.showDirectoryPicker)return toast('Not supported','Use Chrome or Edge to choose a folder.','warn');try{folder=await showDirectoryPicker({mode:'readwrite'});toast('Save folder',folder.name,'ok')}catch(e){}};
+    q('#w').onclick=()=>saveAs(base()+'.docx',docx(q('#t').value));
+    q('#p').onclick=()=>saveAs(base()+'.pdf',pdf(q('#t').value));
+    q('#z').oninput=e=>q('#t').style.fontSize=e.target.value+'px';
+    q('#l').onclick=e=>{const k=e.target.dataset.k;if(k){clearTimeout(timer);q('#n').value=k;q('#t').value=repo[k].at(-1)}};
+    list()}],
+  ['Voice',c=>{
+    c.innerHTML=`<button id="r" class="pri">Record</button> <span id="st" class="mut"></span><p><audio id="a" controls></audio></p><div class="row"><button data-f="raw">Save original</button><button data-f="wav">Save WAV</button><button data-f="mp3">Save MP3</button></div>`;
+    const q=s=>c.querySelector(s);
+    q('#r').onclick=async()=>{
+      if(rec?.state==='recording')return rec.stop();
+      try{mic=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return toast('Microphone not available',e.name,'warn')}
+      const parts=[],t=pick(['audio/mp4','audio/webm']);rec=new MediaRecorder(mic,t?{mimeType:t}:{});
+      rec.ondataavailable=e=>parts.push(e.data);
+      rec.onstop=()=>{mic.getTracks().forEach(x=>x.stop());clip=new Blob(parts,{type:rec.mimeType});q('#a').src=URL.createObjectURL(clip);q('#r').textContent='Record';q('#st').textContent=''};
+      rec.start();q('#r').textContent='Stop';q('#st').textContent='● Recording'};
+    c.querySelectorAll('[data-f]').forEach(x=>x.onclick=async()=>{
+      if(!clip)return toast('Record something first','','warn');
+      const f=x.dataset.f;
+      try{await put('voice-'+Date.now()+'.'+(f==='raw'?(clip.type.includes('mp4')?'m4a':'webm'):f),f==='wav'?await wav(clip):f==='mp3'?await mp3(clip):clip)}catch(e){toast('Conversion failed','MP3 needs internet the first time.','bad')}})}],
+  ['Video trim',c=>{
+    c.innerHTML=`<input type="file" id="f" accept="video/*"><video id="v" controls style="width:100%;max-height:260px"></video><div class="row"><label>Start (s) <input id="a" type="number" value="0" min="0"></label><label>End (s) <input id="e" type="number" value="10" min="1"></label><button id="go" class="pri">Trim and save</button></div><small>Trimming plays the clip once in real time. Keep this tab visible.</small>`;
+    const q=s=>c.querySelector(s),v=q('#v');
+    q('#f').onchange=e=>{if(e.target.files[0])v.src=URL.createObjectURL(e.target.files[0])};
+    q('#go').onclick=async()=>{
+      const a=+q('#a').value,end=+q('#e').value;
+      if(!v.src||!v.captureStream||!(end>a))return toast('Cannot trim','Choose a video, check the times, and use Chrome or Edge.','warn');
+      v.currentTime=a;await new Promise(r=>v.onseeked=r);await v.play();
+      const parts=[],t=pick(['video/mp4','video/webm']),r=new MediaRecorder(v.captureStream(),{mimeType:t});
+      r.ondataavailable=x=>parts.push(x.data);
+      r.onstop=()=>{if(!stopped)put('trim-'+Date.now()+'.'+ext(t),new Blob(parts,{type:t}))};
+      r.start();const id=setInterval(()=>{if(stopped||v.currentTime>=end||v.ended){clearInterval(id);r.stop();v.pause()}},100)}}]
+  ]);
+  return()=>{stopped=true;clearTimeout(timer);if(rec?.state==='recording')rec.stop()};
+}};
+ORDER.push('work');
+const t=document.createElement('button');t.title='Workspace';t.innerHTML=ico('repo',18);t.onclick=()=>openApp('work');
+document.querySelector('.tray').prepend(t);
+})();
+</script>
+<!-- TECHWORLD WORKSPACE END -->
 </body>
 </html>
