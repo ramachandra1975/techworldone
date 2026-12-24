@@ -3172,5 +3172,21 @@ addEventListener('load',()=>{
 });
 })();
 </script>
+  <script>
+(()=>{
+const main=document.querySelector('#twx main');if(!main)return;
+const box=document.createElement('div');
+box.innerHTML=`<h2>Your code repository</h2>
+<p>Open <b>Workspace</b> (the floppy disk icon) and use its <b>Repository</b> tab.</p>
+<ul>
+<li><b>Save</b> stores the file here and also sends a copy to your chosen folder or Downloads.</li>
+<li>Typing is saved automatically after a short pause.</li>
+<li>Up to 10 versions are kept. <b>Open</b> loads the latest one; earlier versions can’t yet be viewed.</li>
+<li>Your files stay in the browser on whichever computer you are using. They are not shared with other users and don’t follow you to another computer. This is not an online service like GitHub, and clearing site data erases them.</li>
+</ul>`;
+const first=main.querySelector('h2');
+first?first.before(box):main.append(box);
+})();
+</script>
 </body>
 </html>
