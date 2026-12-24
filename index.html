@@ -3157,5 +3157,20 @@ const first=main.querySelector('h2');
 first?first.before(box):main.append(box);
 })();
 </script>
+<script>
+(()=>{
+const look='position:fixed!important;left:auto!important;right:16px!important;width:180px;height:44px;padding:0;border:0;border-radius:22px;background:#1a73e8;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 10px #0008;';
+function place(host,id,bottom){
+  const root=host&&host.shadowRoot;if(!root)return;
+  const s=document.createElement('style');
+  s.textContent='#'+id+'{'+look+'bottom:'+bottom+'px!important}';
+  root.append(s);
+}
+addEventListener('load',()=>{
+  place([...document.body.children].find(e=>e.shadowRoot?.querySelector('#open')),'open',64);
+  place(document.getElementById('ramcode-studio-host'),'launch',118);
+});
+})();
+</script>
 </body>
 </html>
