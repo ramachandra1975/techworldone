@@ -3022,11 +3022,6 @@ document.body.append(host);
 <!-- TECHWORLD WORKSPACE START -->
 <script>
 (()=>{
-/* no default password: visitors create their own administrator */
-if(db.users.admin&&db.users.admin.def){delete db.users.admin;save()}
-const oldLogin=showLogin;
-showLogin=function(){if(!Object.keys(db.users).length){$('#desk').hidden=true;$('#login').hidden=false;showSetup();return}oldLogin()};
-
 const te=new TextEncoder();
 let folder=null;
 async function put(name,blob){
@@ -3144,5 +3139,23 @@ document.querySelector('.tray').prepend(t);
 })();
 </script>
 <!-- TECHWORLD WORKSPACE END -->
+  <script>
+(()=>{
+const main=document.querySelector('#twx main');if(!main)return;
+const box=document.createElement('div');
+box.innerHTML=`<h2>Latest enhancements: Workspace</h2>
+<p>Open Workspace from the desktop, the Start menu or the system tray.</p>
+<ul>
+<li>Store code and notes, keeping the last 10 versions of each file.</li>
+<li>Save, Save as, or save into a folder you choose (Chrome or Edge).</li>
+<li>Export to Word or PDF, with an optional PDF on every Save.</li>
+<li>Record your voice and save it as the original, WAV or MP3.</li>
+<li>Trim a video and save it as MP4 or WebM, depending on the browser.</li>
+</ul>
+<p>Files are kept in this browser unless you save copies to your computer.</p>`;
+const first=main.querySelector('h2');
+first?first.before(box):main.append(box);
+})();
+</script>
 </body>
 </html>
