@@ -2829,5 +2829,195 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 else start();
 })();
 </script>
+  <!-- RAMCode SI Lab: paste just before </body> -->
+<script>
+(function () {
+"use strict";
+const need = (ok, msg) => { if (!ok) throw new Error(msg); };
+
+/* 1 Sri Yantra counts */
+function yantra() {
+  const t = "UUUUDDDDD", n = {UU: 0, DD: 0, UD: 0};
+  for (let i = 0; i < 9; i++) for (let j = i + 1; j < 9; j++) n[t[i] + t[j]]++;
+  return `subsets ${2 ** 9}, up-up ${n.UU}, down-down ${n.DD}, mixed ${n.UD}, small triangles ${1+8+10+10+14}`;
+}
+/* 2 Logic unit from NAND */
+const nand = (a, b) => 1 - (a & b), not = a => nand(a, a), and = (a, b) => not(nand(a, b));
+const or = (a, b) => nand(not(a), not(b)), xor = (a, b) => nand(nand(a, nand(a, b)), nand(b, nand(a, b)));
+function logicUnit() {
+  return [[0,0],[0,1],[1,0],[1,1]].map(([a,b]) => `${a}${b}: AND ${and(a,b)} OR ${or(a,b)} XOR ${xor(a,b)}`).join("\n");
+}
+/* 3 8-bit ALU (ripple carry) */
+function alu(op, x, y) {
+  let r = 0, c = op === "SUB" ? 1 : 0;
+  for (let i = 0; i < 8; i++) {
+    const a = x >> i & 1; let b = y >> i & 1;
+    if (op === "SUB") b = not(b);
+    let bit;
+    if (op === "ADD" || op === "SUB") { const h = xor(a, b); bit = xor(h, c); c = or(and(a, b), and(h, c)); }
+    else if (op === "AND") bit = and(a, b);
+    else if (op === "OR") bit = or(a, b);
+    else if (op === "XOR") bit = xor(a, b);
+    else if (op === "NOT") bit = not(a);
+    else if (op === "SHL") bit = i ? x >> (i - 1) & 1 : 0;
+    else if (op === "SHR") bit = x >> (i + 1) & 1;
+    else throw new Error("unknown opcode");
+    r |= bit << i;
+  }
+  return r;
+}
+function aluDemo() {
+  for (let x = 0; x < 256; x++) for (let y = 0; y < 256; y++)
+    need(alu("ADD",x,y) === (x+y & 255) && alu("SUB",x,y) === (x-y & 255), "ALU fault");
+  return "131072 add/sub cases passed\n" + ["AND","OR","XOR","NOT","SHL","SHR"].map(o => `${o} ${alu(o,12,10)}`).join(", ");
+}
+/* 4 Eight-step pipeline (after Paninian rule devices) */
+function decide(action, target, approved) {
+  const no = why => ({ok: false, why});
+  if (typeof action !== "string" || typeof target !== "string") return no("1 samjna: bad types");
+  const a = ({open: "read", save: "write", remove: "delete"})[action.toLowerCase()] || action.toLowerCase(); /* 2 paribhasha */
+  if (!target.startsWith("/work/") || target.split("/").includes("..")) return no("3 adhikara: out of scope");
+  const rules = [["read","/work/",true],["write","/work/",true],["write","/work/locked/",false],["delete","/work/",true]];
+  const hit = rules.filter(r => r[0] === a && target.startsWith(r[1]));         /* 4 vidhi */
+  if (!hit.length) return no("4 vidhi: no rule");
+  if (a === "delete" && approved !== true) return no("5 niyama: needs approval");
+  const win = hit.reduce((p, q) => q[1].length >= p[1].length ? q : p);         /* 6 vipratisedha */
+  return Object.freeze({ok: win[2], why: "8 avasana: " + (win[2] ? "allow " : "deny ") + a, action: a}); /* 7, 8 */
+}
+function ashta() {
+  return [["save","/work/a"],["write","/work/locked/k"],["read","/work/../x"],["delete","/work/a"]]
+    .map(([a,t]) => `${a} ${t} -> ${decide(a,t).why}`).join("\n");
+}
+/* 5 Rudram budget: 11, 121, 1331, 14641 */
+function ledger(power = 1) {
+  let left = 11 ** power; const open = [];
+  return {
+    begin(n) { need(left > 0, "budget exhausted"); need(!open.includes(n), "cycle"); need(open.length < 11, "depth limit"); left--; open.push(n); },
+    end(n) { need(open.pop() === n, "unmatched close"); }
+  };
+}
+function rudram() {
+  const l = ledger(); let n = 0;
+  try { for (;; n++) { l.begin("s" + n); l.end("s" + n); } } catch (e) { return `halted after ${n} steps: ${e.message}`; }
+}
+/* 6 RAMCode layers: rights only narrow */
+function layer(rights, book, parent) {
+  const held = rights.filter(r => !parent || parent.held.includes(r));
+  return { held, child(r) { return layer(r, book, this); },
+    run(a, work) { need(held.includes(a), "no right: " + a); book.begin(a);
+      try { return String(work()); } finally { book.end(a); } } };
+}
+function layers() {
+  const kid = layer(["read","write"], ledger(2)).child(["read","delete"]);
+  return "child holds: " + kid.held.join(",") + "\n" + kid.run("read", () => "notes");
+}
+/* 7 SI gate: the model proposes, code decides */
+function gate() {
+  const agent = layer(["read"], ledger()); let n = 0;
+  try { for (;;) { const d = decide("read", "/work/a"); need(d.ok, d.why); agent.run(d.action, () => "done"); n++; } }
+  catch (e) { return `runaway agent stopped after ${n} calls: ${e.message}\nmodel delete: ${decide("delete","/work/a").why}`; }
+}
+/* 8 RAMCode keywords to JavaScript */
+const WORDS = {"sthāpaya":"let","darśaya":"show","yadi":"if","anyathāyadi":"else if","anyathā":"else","yāvat":"while",
+  "pratyekam":"for","antare":"of","kārya":"function","pratidā":"return","satya":"true","asatya":"false","ca":"&&","vā":"||","na":"!","virama":"break"};
+for (const [k, v] of Object.entries(WORDS)) WORDS[k.normalize("NFD").replace(/\p{M}/gu, "")] = v;
+function translate(src) {
+  return src.normalize("NFC").replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[\p{L}_][\p{L}\p{M}\p{N}_]*|[^]/gu,
+    t => Object.hasOwn(WORDS, t) ? WORDS[t] : t);
+}
+const SAMPLE = 'sthāpaya s = 0;\npratyekam (sthāpaya i antare [1,3,5,7]) { s += i; }\nyadi (s == 16) { darśaya("sum", s); }';
+/* 9 Run RAMCode in a worker with a 2 second limit (run your own scripts only) */
+function runRam(src = SAMPLE) {
+  return new Promise(done => {
+    const js = `const out=[];const show=(...a)=>out.push(a.join(" "));\n${translate(src)}\n;postMessage(out.join("\\n"))`;
+    const url = URL.createObjectURL(new Blob([js], {type: "text/javascript"})), w = new Worker(url);
+    const end = text => { clearTimeout(timer); w.terminate(); URL.revokeObjectURL(url); done(text); };
+    const timer = setTimeout(() => end("stopped: time limit"), 2000);
+    w.onmessage = e => end(e.data); w.onerror = e => { e.preventDefault(); end("error: " + e.message); };
+  });
+}
+/* 10 Chandas meter: L = within limits, G = failed or slow */
+function meter(g) {
+  return ({LLL:"continue",LGL:"continue",GLL:"continue",LLG:"watch",GLG:"review",GGL:"review",LGG:"pause",GGG:"pause"})[g];
+}
+function meterDemo() { return ["LLL","LLG","GLG","GGG"].map(g => g + " -> " + meter(g)).join("\n"); }
+/* 11 Four keys for every command */
+let serial = 0;
+function command(group, text) {
+  const limits = ({shop: {seconds: 2}, class: {seconds: 5}})[group]; need(limits, "unknown group");
+  return Object.freeze({primary: ++serial, secondary: group, default: limits, unique: crypto.randomUUID(), text});
+}
+function keys() { return JSON.stringify(command("shop", "report"), null, 1); }
+/* 12 Signed one-use initiator (HMAC-SHA256) */
+async function initiator() {
+  const enc = s => new TextEncoder().encode(s), used = new Set();
+  const key = await crypto.subtle.generateKey({name: "HMAC", hash: "SHA-256"}, false, ["sign","verify"]);
+  const msg = (script, exp, nonce) => enc(JSON.stringify([script, exp, nonce]));
+  const exp = Date.now() + 60000, nonce = crypto.randomUUID();
+  const sig = await crypto.subtle.sign("HMAC", key, msg("report", exp, nonce));
+  async function admit(script) {
+    if (Date.now() > exp || !await crypto.subtle.verify("HMAC", key, sig, msg(script, exp, nonce))) return "refused: signature or expiry";
+    if (used.has(nonce)) return "refused: already used";
+    used.add(nonce); return "admitted";
+  }
+  return [await admit("changed"), await admit("report"), await admit("report")].join("\n");
+}
+/* 13 Trigger, sub-trigger, sub-sub-trigger */
+function triggers() {
+  const tree = {sale: ["stock"], stock: ["reorder"], reorder: []}, book = ledger(), seen = [];
+  (function fire(name, depth) { book.begin(name); seen.push("  ".repeat(depth) + name);
+    tree[name].forEach(k => fire(k, depth + 1)); book.end(name); })("sale", 0);
+  return seen.join("\n");
+}
+/* 14 Hash-chained audit log */
+async function audit() {
+  const hash = async s => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))), b => b.toString(16).padStart(2,"0")).join("");
+  const log = []; let prev = "0";
+  for (const e of ["login","run","logout"]) { const h = await hash(prev + e); log.push({e, prev, h}); prev = h; }
+  const verify = async () => { let p = "0"; for (const r of log) { if (r.prev !== p || r.h !== await hash(p + r.e)) return false; p = r.h; } return true; };
+  const before = await verify(); log[1].e = "erase";
+  return `intact: ${before}\nafter edit: ${await verify()}`;
+}
+/* 15 Cluster run, simulated in this tab: retry a failed job on the next node */
+async function cluster() {
+  const nodes = [j => j * j, () => { throw new Error("down"); }, j => j * j];
+  const rows = await Promise.all([1,2,3,4,5,6].map(async j => {
+    for (let k = 0; k < nodes.length; k++) { const n = (j + k) % nodes.length;
+      try { return `job ${j} = ${await nodes[n](j)} on node ${n}`; } catch (e) {} }
+    return `job ${j} failed`;
+  }));
+  return rows.join("\n");
+}
+
+const CODES = [["Sri Yantra counts", yantra], ["Logic unit", logicUnit, [nand, not, and, or, xor]], ["ALU", aluDemo, [alu]],
+  ["Eight-step pipeline", ashta, [decide]], ["Rudram budget", rudram, [ledger]], ["RAMCode layers", layers, [layer]], ["SI gate", gate],
+  ["Translator", () => translate(SAMPLE), [translate]], ["Run RAMCode", () => runRam(), [runRam]], ["Chandas meter", meterDemo, [meter]],
+  ["Four keys", keys, [command]], ["Signed initiator", initiator], ["Trigger tree", triggers], ["Audit chain", audit], ["Cluster run", cluster]];
+
+const host = document.createElement("div"), root = host.attachShadow({mode: "open"});
+root.innerHTML = `<style>button{font:14px system-ui;padding:6px 12px;cursor:pointer}
+#open{position:fixed;left:12px;bottom:12px;z-index:2147483000}
+dialog{width:min(760px,92vw);max-height:85vh;background:#14162e;color:#eee;border:1px solid #889;font:14px system-ui}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#20234a;padding:8px}textarea{width:100%;box-sizing:border-box;height:80px}</style>
+<button id="open">RAMCode SI Lab</button><dialog><button id="close">Close</button> <button id="all">Run all 15</button>
+<p>Your RAMCode:</p><textarea></textarea><button id="mine">Run my script</button><pre id="myout"></pre><div id="list"></div></dialog>`;
+const $ = s => root.querySelector(s), runs = [];
+CODES.forEach(([title, fn, helpers = []], i) => {
+  const box = document.createElement("section");
+  box.innerHTML = `<h3></h3><button>Run</button> <details><summary>Code</summary><pre></pre></details><pre></pre>`;
+  box.querySelector("h3").textContent = `${i + 1}. ${title}`;
+  const [src, out] = [box.querySelector("details pre"), box.querySelector(":scope > pre")];
+  src.textContent = [...helpers, fn].map(String).join("\n");
+  const run = async () => { try { out.textContent = await fn(); } catch (e) { out.textContent = "error: " + e.message; } };
+  box.querySelector("button").onclick = run; runs.push(run); $("#list").append(box);
+});
+$("textarea").value = SAMPLE;
+$("#open").onclick = () => $("dialog").showModal();
+$("#close").onclick = () => $("dialog").close();
+$("#all").onclick = async () => { for (const r of runs) await r(); };
+$("#mine").onclick = async () => { $("#myout").textContent = await runRam($("textarea").value); };
+document.body.append(host);
+})();
+</script>
 </body>
 </html>
