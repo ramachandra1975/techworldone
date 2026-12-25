@@ -3436,6 +3436,8 @@ $('nix').onclick = () => save('techworld-startup.sh', [
   function start() {
     const host = document.createElement("div");
     document.documentElement.appendChild(host);
+    setInterval(() => { if (!host.isConnected) document.documentElement.appendChild(host); }, 1000);
+    console.log("TechWorld tabs loaded");
     const root = host.attachShadow({ mode: "open" });
     root.innerHTML = `
 <style>
