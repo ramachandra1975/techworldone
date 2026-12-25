@@ -3187,7 +3187,6 @@ box.innerHTML=`<h2>Your code repository</h2>
 const first=main.querySelector('h2');
 first?first.before(box):main.append(box);
 })();
-</script>
   <script>
 (() => {
 const P = { // name: [endpoint, default model]
@@ -3422,6 +3421,116 @@ $('nix').onclick = () => save('techworld-startup.sh', [
   const desk = document.getElementById('desk');
   if (desk && panel) new MutationObserver(() => { if (desk.hidden) panel.hidden = true; })
     .observe(desk, { attributes: true, attributeFilter: ['hidden'] });
+})();
+<script>
+(function () {
+  const CAP = 50000, COST = 2000, WAIT = 2 * 60 * 60 * 1000, KEY = "tw_tokens";
+  const fields = ["Education","Technical research","Prototypes","Agriculture","Drones","Chips and motherboards","GPUs and TPUs","Software","App development","Multimedia"];
+  const shelves = {
+    "Science and technology": [["arXiv","https://arxiv.org"],["DOAJ","https://doaj.org"]],
+    "Agriculture": [["FAO AGRIS","https://agris.fao.org"]],
+    "Sanskrit, Vedic and Upanishadic studies": [["GRETIL","https://gretil.sub.uni-goettingen.de"],["Digital Corpus of Sanskrit","http://www.sanskrit-linguistics.org/dcs/"]],
+    "All fields": [["Internet Archive","https://archive.org"]]
+  };
+
+  function start() {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = host.attachShadow({ mode: "open" });
+    root.innerHTML = `
+<style>
+  :host{all:initial}
+  *{box-sizing:border-box;font-family:system-ui,sans-serif}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:99999;display:flex;background:#12343b;padding-bottom:env(safe-area-inset-bottom,0px)}
+  nav button{flex:1;background:none;border:0;border-top:4px solid transparent;color:#fff;padding:12px 4px;font-size:15px;cursor:pointer}
+  nav button[aria-pressed="true"]{border-top-color:#f2b134}
+  section{position:fixed;left:0;right:0;bottom:60px;max-height:70vh;overflow:auto;z-index:99998;background:#fff;color:#14232b;padding:20px;border-top:1px solid #12343b}
+  section[hidden]{display:none}
+  .in{max-width:640px;margin:auto}
+  h2{margin:0 0 12px;font-size:20px}
+  h3{font-size:15px;margin:16px 0 4px}
+  select,textarea,.go{width:100%;margin:6px 0;padding:10px;font-size:15px;border:1px solid #789;border-radius:6px}
+  .go{background:#12343b;color:#fff;cursor:pointer}
+  .go:disabled{opacity:.5;cursor:default}
+  progress{width:100%}
+  a{color:#0b5c8a;display:inline-block;margin-right:16px}
+  pre{white-space:pre-wrap;background:#eef3f4;color:#14232b;padding:12px;border-radius:6px}
+</style>
+<section id="lab" hidden><div class="in">
+  <h2>Innovation Lab</h2>
+  <select aria-label="Field">${fields.map(f => `<option>${f}</option>`).join("")}</select>
+  <textarea rows="3" aria-label="Problem" placeholder="Describe a problem you want to solve"></textarea>
+  <button class="go">Generate idea</button>
+  <pre hidden></pre>
+</div></section>
+<section id="library" hidden><div class="in">
+  <h2>Virtual Library</h2>
+  ${Object.entries(shelves).map(([name, links]) => `<h3>${name}</h3>${links.map(l => `<a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`).join("")}`).join("")}
+</div></section>
+<section id="space" hidden><div class="in">
+  <h2>My Workspace</h2>
+  <p class="status"></p>
+  <progress max="${CAP}"></progress>
+  <p>API keys need a secure server, and drive folders need a desktop app. Neither is connected yet.</p>
+</div></section>
+<nav>
+  <button data-t="lab" aria-pressed="false">Innovation Lab</button>
+  <button data-t="library" aria-pressed="false">Virtual Library</button>
+  <button data-t="space" aria-pressed="false">My Workspace</button>
+</nav>`;
+
+    const $ = s => root.querySelector(s);
+    let state = { left: CAP, refillAt: 0 };
+    try { state = JSON.parse(localStorage.getItem(KEY)) || state; } catch (e) {}
+
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+    function refresh() {
+      if (state.refillAt && Date.now() >= state.refillAt) { state = { left: CAP, refillAt: 0 }; save(); }
+      const mins = Math.ceil((state.refillAt - Date.now()) / 60000);
+      $(".status").textContent = state.refillAt
+        ? `Tokens used up. They refill in ${mins} minutes.`
+        : `${state.left} of ${CAP} tokens left.`;
+      $("progress").value = state.left;
+      $(".go").disabled = !!state.refillAt;
+      $(".go").textContent = state.refillAt ? `Refills in ${mins} minutes` : "Generate idea";
+    }
+
+    root.querySelectorAll("nav button").forEach(btn => btn.onclick = () => {
+      const open = btn.getAttribute("aria-pressed") !== "true";
+      root.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-pressed", String(open && b === btn)));
+      root.querySelectorAll("section").forEach(s => s.hidden = !(open && s.id === btn.dataset.t));
+    });
+
+    $(".go").onclick = async () => {
+      refresh();
+      if (state.refillAt) return;
+      const field = $("select").value;
+      const problem = $("textarea").value.trim() || "a common local need";
+      const out = $("pre");
+      out.hidden = false;
+      out.textContent = "Generating…";
+      try {
+        // Define window.techworldGenerate(field, problem) to connect your AI server.
+        out.textContent = window.techworldGenerate
+          ? await window.techworldGenerate(field, problem)
+          : `Sample idea (no AI connected)\n\nField: ${field}\nProblem: ${problem}\n\n1. Talk to five people who face it.\n2. Build the cheapest version that tests one feature.\n3. Measure the result for two weeks, then improve it.`;
+        state.left = Math.max(0, state.left - COST);
+        if (!state.left) state.refillAt = Date.now() + WAIT;
+        save();
+      } catch (e) {
+        out.textContent = "The idea could not be generated. Try again.";
+      }
+      refresh();
+    };
+
+    document.body.style.paddingBottom = "70px";
+    refresh();
+    setInterval(refresh, 30000);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
 })();
 </script>
 </body>
