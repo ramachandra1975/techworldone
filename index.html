@@ -3631,7 +3631,7 @@ $('nix').onclick = () => save('techworld-startup.sh', [
   document.documentElement.append(host);
   const panel = root.querySelector("section");
   const close = () => { panel.hidden = true; };
-  const open = x => {
+  const open = x => { if (x.id === "search" && window.openShastraSearch) { close(); window.openShastraSearch(); return; }
     panel.innerHTML = `<button>Close</button><h2>${x.name}</h2><p>${x.what}</p>
     <h3>Who benefits</h3><p>${x.who}</p><h3>First prototype</h3><p>${x.first}</p>
     <h3>Getting it noticed</h3><p>${x.notice}</p><h3>Evidence</h3><p>${x.tier}</p>
@@ -3944,6 +3944,401 @@ department = sales, amount = 500 => no rule applies</textarea>
       b.title = "Test Bench";
       b.setAttribute("aria-label", "Test Bench");
       b.innerHTML = icon(size) + (label ? "<span>Test Bench</span>" : "");
+      b.onclick = () => { document.getElementById("start").hidden = true; open(); };
+      cls === "ptile" ? box.prepend(b) : box.append(b);
+    }
+  }
+  new MutationObserver(add).observe(document.body, { childList: true, subtree: true });
+  add();
+  const desk = document.getElementById("desk");
+  if (desk) new MutationObserver(() => { if (desk.hidden) panel.hidden = true; }).observe(desk, { attributes: true, attributeFilter: ["hidden"] });
+})();
+</script>
+<!-- SHASTRA SEARCH: additive block -->
+<script>
+(() => {
+  const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+  const SAMPLE = `Yoga Sūtra 1.1|atha yogānuśāsanam
+Yoga Sūtra 1.2|yogaś cittavṛttinirodhaḥ
+Yoga Sūtra 1.3|tadā draṣṭuḥ svarūpe 'vasthānam
+Yoga Sūtra 1.23|īśvarapraṇidhānād vā
+Bhagavadgītā 2.47|karmaṇy evādhikāras te mā phaleṣu kadācana
+Bhagavadgītā 18.61|īśvaraḥ sarvabhūtānāṃ hṛddeśe 'rjuna tiṣṭhati
+Bṛhadāraṇyaka Upaniṣad 1.4.10|ahaṃ brahmāsmi
+Chāndogya Upaniṣad 6.8.7|tat tvam asi
+Māṇḍūkya Upaniṣad 2|sarvaṃ hy etad brahmāyam ātmā brahma
+Śiva Sūtra 1.1|caitanyam ātmā
+Aṣṭādhyāyī 1.1.1|वृद्धिरादैच्
+Aṣṭādhyāyī 1.4.2|विप्रतिषेधे परं कार्यम्`.split("\n").map(l => { const [ref, text] = l.split("|"); return { ref, text }; });
+
+  /* Devanagari to IAST */
+  const pair = (a, b) => Object.fromEntries(a.split(" ").map((k, i) => [k, b.split(" ")[i]]));
+  const V = pair("अ आ इ ई उ ऊ ऋ ॠ ऌ ए ऐ ओ औ", "a ā i ī u ū ṛ ṝ ḷ e ai o au");
+  const M = pair("ा ि ी ु ू ृ ॄ ॢ े ै ो ौ", "ā i ī u ū ṛ ṝ ḷ e ai o au");
+  const C = pair("क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण त थ द ध न प फ ब भ म य र ल व श ष स ह ळ", "k kh g gh ṅ c ch j jh ñ ṭ ṭh ḍ ḍh ṇ t th d dh n p ph b bh m y r l v ś ṣ s h ḻ");
+  const S = { "ं": "ṃ", "ः": "ḥ", "ँ": "m̐", "ऽ": "'", "ॐ": "oṃ" };
+  function roman(t) {
+    const a = [...t.normalize("NFC")]; let out = "";
+    for (let i = 0; i < a.length; i++) {
+      const ch = a[i];
+      if (C[ch]) {
+        const n = a[i + 1];
+        out += C[ch];
+        if (M[n]) { out += M[n]; i++; } else if (n === "्") i++; else out += "a";
+      } else out += V[ch] ?? S[ch] ?? ch;
+    }
+    return out.toLowerCase().normalize("NFC").replace(/ṁ/g, "ṃ").replace(/[’‘]/g, "'");
+  }
+  /* letters only, with nasals unified; map[i] is the position in the romanised text */
+  function compact(r) {
+    let c = ""; const map = [];
+    for (let i = 0; i < r.length; i++) {
+      let ch = r[i];
+      if (!/[\p{L}\p{M}']/u.test(ch)) continue;
+      const next = r.slice(i + 1).trimStart()[0] || "";
+      if ((/[ṅñṇnm]/.test(ch) && /[kgcjṭḍtdpb]/.test(next)) || (ch === "m" && !/[\p{L}']/u.test(r[i + 1] || " "))) ch = "ṃ";
+      c += ch; map.push(i);
+    }
+    return { c, map };
+  }
+  /* allow for common sound changes at the edges of the word */
+  function loose(q) {
+    let head = "", tail = "", body = q, m;
+    const starts = { a: "(?:a|ā|')", "ā": "(?:ā|')", i: "(?:i|ī|e|y)", "ī": "(?:ī|e)", u: "(?:u|ū|o|v)", "ū": "(?:ū|o)" };
+    if (starts[body[0]]) { head = starts[body[0]]; body = body.slice(1); }
+    if ((m = body.match(/aḥ$/))) tail = "(?:aḥ|as|aś|aṣ|o|a)";
+    else if ((m = body.match(/an$/))) tail = "(?:an|a|ā|n)";
+    else if ((m = body.match(/ḥ$/))) tail = "(?:ḥ|r|s|ś|ṣ)?";
+    else if ((m = body.match(/[mṃ]$/))) tail = "(?:m|ṃ)";
+    else if ((m = body.match(/t$/))) tail = "[tdncj]";
+    else if ((m = body.match(/(?<!a)[iī]$/))) tail = "(?:i|ī|y|e)";
+    else if ((m = body.match(/(?<!a)[uū]$/))) tail = "(?:u|ū|v|o)";
+    else if ((m = body.match(/(?<![aā])[aā]$/))) tail = "(?:ai|au|a|ā|e|o)";
+    if (m) body = body.slice(0, -m[0].length);
+    return new RegExp(head + body.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + tail, "u");
+  }
+
+  let own = [], last = [];
+  const index = p => { const r = roman(p.text); return { ...p, r, ...compact(r) }; };
+  const base = SAMPLE.map(index);
+
+  function search(query) {
+    const q = compact(roman(query)).c;
+    if (!q) return [];
+    const re = q.length > 2 ? loose(q) : null, hits = [];
+    for (const p of base.concat(own)) {
+      let at = p.c.indexOf(q), len = q.length, kind = "Exact";
+      if (at < 0 && re) { const m = p.c.match(re); if (m) { at = m.index; len = m[0].length; kind = "Possible"; } }
+      if (at >= 0) hits.push({ p, kind, from: p.map[at], to: p.map[at + len - 1] + 1 });
+    }
+    return hits.sort((a, b) => (a.kind === "Exact" ? 0 : 1) - (b.kind === "Exact" ? 0 : 1));
+  }
+
+  const host = document.createElement("div");
+  host.id = "shastra-search";
+  const root = host.attachShadow({ mode: "open" });
+  root.innerHTML = `<style>
+  :host{all:initial}
+  *{box-sizing:border-box;font-family:system-ui,sans-serif}
+  section{position:fixed;inset:0;overflow:auto;z-index:2147483647;background:#fff;color:#14232b;padding:16px;font-size:15px;line-height:1.5}
+  section[hidden]{display:none}
+  main{display:block;max-width:760px;margin:auto}
+  h2{margin:0 0 8px;font-size:22px}
+  input{width:100%;padding:10px;margin:4px 0;border:1px solid #789;border-radius:6px;font-size:16px;color:#14232b;background:#fff}
+  button{background:#12343b;color:#fff;border:0;border-radius:6px;padding:9px 14px;margin:6px 6px 6px 0;cursor:pointer;font-size:14px}
+  .x{float:right}
+  .card{border:1px solid #ccd;border-radius:8px;padding:10px;margin:8px 0;overflow-wrap:anywhere}
+  mark{background:#ffe08a}a{color:#0b5c8a}
+  </style>
+  <section hidden role="dialog" aria-label="Śāstra Search"><main>
+  <button class="x" data-a="close">Close</button><h2>Śāstra Search</h2>
+  <p>Type a Sanskrit word in Roman letters with diacritics (īśvara) or in Devanagari (ईश्वर). Try īśvara, asmi, arjuna or योग.</p>
+  <input id="q" type="search" aria-label="Search word">
+  <button data-a="find">Search</button><button data-a="save">Download results</button>
+  <p><label>Add your own texts (.txt or .htm, for example from <a href="https://gretil.sub.uni-goettingen.de" target="_blank" rel="noopener">GRETIL</a>; check each file’s licence): <input id="files" type="file" multiple accept=".txt,.htm,.html,.xml"></label></p>
+  <p id="info" role="status"></p>
+  <div id="out" role="status"></div>
+  <p><small><b>Exact</b> means the letters occur as typed. <b>Possible</b> means a common sound change could explain the match, so check it. This is not full sandhi splitting or grammatical analysis, and some forms will be missed. Verify readings against an edition. Loaded files stay on this device and are cleared when the page reloads.</small></p>
+  </main></section>`;
+  document.documentElement.append(host);
+  const $ = s => root.querySelector(s), panel = $("section");
+  const info = () => { $("#info").textContent = `${base.length} sample passages and ${own.length} lines from your files.`; };
+  info();
+
+  function find() {
+    const q = $("#q").value.trim();
+    last = q ? search(q) : [];
+    $("#out").innerHTML = !q ? "" : `<p><b>${last.length} passage(s) found.</b>${last.length > 200 ? " Showing the first 200." : ""}</p>` + last.slice(0, 200).map(({ p, kind, from, to }) =>
+      `<div class="card"><b>${esc(p.ref)}</b> · ${kind}<br>${p.r !== p.text.toLowerCase() ? esc(p.text) + "<br>" : ""}${esc(p.r.slice(0, from))}<mark>${esc(p.r.slice(from, to))}</mark>${esc(p.r.slice(to))}</div>`).join("");
+  }
+  $("#q").addEventListener("keydown", e => { if (e.key === "Enter") find(); });
+  $("#files").onchange = async e => {
+    for (const f of e.target.files) {
+      let t = await f.text();
+      if (/\.(html?|xml)$/i.test(f.name)) {
+        const doc = new DOMParser().parseFromString(t.replace(/<br\s*\/?>|<\/(p|l|div|lg)>/gi, "$&\n"), "text/html");
+        t = doc.body.textContent;
+      }
+      own = own.filter(p => p.file !== f.name);
+      t.split(/\r?\n/).forEach((line, i) => { if (line.trim()) own.push(index({ file: f.name, ref: f.name + ", line " + (i + 1), text: line.trim() })); });
+    }
+    info(); find();
+  };
+  root.addEventListener("click", e => {
+    const a = e.target.dataset?.a;
+    if (a === "close") panel.hidden = true;
+    if (a === "find") find();
+    if (a === "save" && last.length) {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob(["Search: " + $("#q").value + "\n\n" + last.map(h => `${h.p.ref} [${h.kind}]\n${h.p.text}`).join("\n\n")], { type: "text/plain" }));
+      link.download = "shastra-results.txt";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+  });
+  addEventListener("keydown", e => { if (e.key === "Escape") panel.hidden = true; });
+  window.openShastraSearch = () => { panel.hidden = false; $("#q").focus(); };
+  const desk = document.getElementById("desk");
+  if (desk) new MutationObserver(() => { if (desk.hidden) panel.hidden = true; }).observe(desk, { attributes: true, attributeFilter: ["hidden"] });
+})();
+</script>
+<!-- STUDY BASE: additive block -->
+<script>
+(() => {
+  const CODES = [["Python", "def approver(amount, vendor_approved):\n    if amount > 10000 and vendor_approved:   # exception to the exception\n        return \"auto approve\"\n    if amount > 10000:                       # exception (apavada)\n        return \"manager\"\n    return \"clerk\"                           # general rule (utsarga)\n\nfor a, v in [(500, False), (25000, False), (25000, True)]:\n    print(approver(a, v))"], ["JavaScript", "function approver(amount, vendorApproved) {\n  if (amount > 10000 && vendorApproved) return \"auto approve\"; // exception to the exception\n  if (amount > 10000) return \"manager\";                        // exception (apavada)\n  return \"clerk\";                                              // general rule (utsarga)\n}\n[[500, false], [25000, false], [25000, true]].forEach(([a, v]) => console.log(approver(a, v)));"], ["Java", "public class R {\n    static String approver(int amount, boolean vendorApproved) {\n        if (amount > 10000 && vendorApproved) return \"auto approve\"; // exception to the exception\n        if (amount > 10000) return \"manager\";                        // exception (apavada)\n        return \"clerk\";                                              // general rule (utsarga)\n    }\n    public static void main(String[] args) {\n        System.out.println(approver(500, false));\n        System.out.println(approver(25000, false));\n        System.out.println(approver(25000, true));\n    }\n}"], ["C", "#include <stdio.h>\n#include <stdbool.h>\n\nconst char *approver(int amount, bool vendor_approved) {\n    if (amount > 10000 && vendor_approved) return \"auto approve\"; /* exception to the exception */\n    if (amount > 10000) return \"manager\";                         /* exception (apavada) */\n    return \"clerk\";                                               /* general rule (utsarga) */\n}\n\nint main(void) {\n    puts(approver(500, false));\n    puts(approver(25000, false));\n    puts(approver(25000, true));\n    return 0;\n}"], ["Go", "package main\n\nimport \"fmt\"\n\nfunc approver(amount int, vendorApproved bool) string {\n\tswitch {\n\tcase amount > 10000 && vendorApproved: // exception to the exception\n\t\treturn \"auto approve\"\n\tcase amount > 10000: // exception (apavada)\n\t\treturn \"manager\"\n\t}\n\treturn \"clerk\" // general rule (utsarga)\n}\n\nfunc main() {\n\tfmt.Println(approver(500, false))\n\tfmt.Println(approver(25000, false))\n\tfmt.Println(approver(25000, true))\n}"], ["SQL", "WITH request(amount, vendor_approved) AS (VALUES (500, 0), (25000, 0), (25000, 1))\nSELECT CASE\n         WHEN amount > 10000 AND vendor_approved = 1 THEN 'auto approve' -- exception to the exception\n         WHEN amount > 10000 THEN 'manager'                              -- exception (apavada)\n         ELSE 'clerk'                                                    -- general rule (utsarga)\n       END AS approver\nFROM request;"]];
+  const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+  const a = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+  const table = (head, rows) => `<div class="t"><table border="1" cellpadding="6"><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  const PARTS = [
+  ["How to read this", `<p>This is a starting base for research, not proof that Sanskrit improves medicine or computing. Each item carries one of these labels.</p>` +
+    table(["Label", "Meaning"], [["Established", "Documented in the source. Read the source for its limits."], ["Preliminary", "Small or early study. Needs independent repetition."], ["Proposal", "An idea to test. No result yet."]]) +
+    `<p><b>Not medical advice.</b> Nothing here should guide diagnosis or treatment.</p>`],
+  ["Medical and health studies", table(["Case study", "What was done", "Label and limit"], [
+    [a("Sanskrit pandits’ brain structure (NeuroImage, 2016)", "https://www.openaccessrepository.it/record/37848/files/fulltext.pdf"), "MRI comparison of trained Vedic reciters with matched controls; differences in language, memory and visual regions.", "Preliminary. A one-time comparison, so it cannot show that the training caused the differences or that Sanskrit itself matters."],
+    [a("OM chanting and fMRI (Int. J. Yoga, 2011)", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3099099"), "Pilot with 12 healthy volunteers; reduced activity in several limbic regions compared with rest.", "Preliminary. Very small; not a treatment trial."],
+    [a("WHO ICD-11 traditional medicine module (2025 update)", "https://www.who.int/news/item/14-02-2025-who-releases-2025-update-to-the-international-classification-of-diseases-(icd-11)"), "Adds Ayurveda, Siddha and Unani conditions for systematic recording.", "Established as a classification. " + a("WHO states", "https://www.who.int/standards/classifications/frequently-asked-questions/traditional-medicine") + " that its traditional medicine chapter does not judge or endorse efficacy."],
+    [a("Ayurveda knowledge graph (arXiv 2202.00216)", "https://arxiv.org/abs/2202.00216"), "Manual annotation of one chapter of a Sanskrit Ayurvedic text into 410 entities and 764 relationships that can be queried.", "Established as a data method. It organises what the text says; it does not test whether that is medically true."]])],
+  ["Science and computing case studies", table(["Case study", "How it was used", "Label and limit"], [
+    [a("Ingerman, 1967", "https://dl.acm.org/doi/10.1145/363162.363165"), "Compared Pāṇini’s notation with Backus’s notation for programming languages.", "Historical comparison, considered simplified. It does not show that one came from the other."],
+    [a("Penn and Kiparsky, 2012", "https://aclanthology.org/C12-2092/"), "Studied the computing power of Pāṇinian replacement rules.", "Established scholarship."],
+    [a("Rajpopat, 2022", "https://www.repository.cam.ac.uk/handle/1810/332654"), "Proposed a method for resolving rule conflicts.", "Debated. See " + a("Kiparsky’s response", "https://web.stanford.edu/~kiparsky/Papers/panini-2026.rev.pdf") + "."],
+    [a("Vidyut", "https://github.com/ambuda-org/vidyut"), "Open software that applies Pāṇinian rules to generate words.", "Established as working software."]])],
+  ["Use in the current century", table(["Area", "Possible use now", "Who benefits"], [
+    ["Language technology", "Word generation, search across word forms, digitised text study", "Researchers, libraries, publishers"],
+    ["Health informatics", "Consistent terms and coded records for Ayurveda research", "Hospitals, researchers, health agencies"],
+    ["Software", "Layered rules: general rule, exception, scope, definition", "Software companies, auditors"],
+    ["Education", "Grammar and prosody to teach logic and binary patterns", "Schools, coding learners"]])],
+  ["Future possibilities", `<p>All of these are <b>proposals</b>.</p>` + table(["Horizon", "Idea", "What must be shown first"], [
+    ["1–2 years", "AI answers about Sanskrit texts that cite the exact passage", "Accuracy on a public test set"],
+    ["1–3 years", "Searchable Ayurveda term maps linked to ICD-11 codes", "Agreement between independent experts"],
+    ["3–5 years", "Checkers that combine AI with rule engines, so decisions can be traced", "Fewer errors than existing rule tools"],
+    ["Open question", "Studies of recitation training for memory or attention", "Controlled, long-term studies with ethics approval"]])],
+  ["Coding across languages", `<p>The method does not depend on the programming language: test the narrowest exception first, then wider ones, then the general rule. Here it is in six languages, with amount and vendor approval as inputs. Each version was run and printed clerk, manager, auto approve. Other languages can express the same order.</p>` +
+    CODES.map(([n, c]) => `<details><summary>${n}</summary><pre>${esc(c)}</pre></details>`).join("") +
+    `<p>This ordering is ordinary programming practice. Pāṇini’s work offers a way to think about it; it is not needed to write it.</p>`],
+  ["How to run your own study", `<ol>
+    <li><b>Question:</b> one narrow, testable sentence.</li>
+    <li><b>Earlier work:</b> search for studies for and against.</li>
+    <li><b>Baseline:</b> what you compare with, such as ordinary code or a control group.</li>
+    <li><b>Measure:</b> decide the number (errors, time, recall) before you start.</li>
+    <li><b>Ethics:</b> for studies on people, get ethics committee approval and consent first; clinical trials in India also need CTRI registration.</li>
+    <li><b>Report:</b> publish methods, data where permitted, and negative results.</li></ol>`]];
+
+  const body = () => PARTS.map(([t, h], i) => `<h3 id="p${i}">${i + 1}. ${t}</h3>${h}`).join("");
+  const host = document.createElement("div");
+  host.id = "study-base";
+  const root = host.attachShadow({ mode: "open" });
+  root.innerHTML = `<style>
+  :host{all:initial}
+  *{box-sizing:border-box;font-family:system-ui,sans-serif}
+  section{position:fixed;inset:0;overflow:auto;z-index:2147483647;background:#fff;color:#14232b;padding:16px;font-size:15px;line-height:1.55}
+  section[hidden]{display:none}
+  main{display:block;max-width:860px;margin:auto}
+  h2{margin:0 0 8px;font-size:23px}h3{margin:28px 0 8px;font-size:18px;border-bottom:2px solid #e3c98a;scroll-margin-top:8px}
+  button{background:#12343b;color:#fff;border:0;border-radius:6px;padding:8px 12px;margin:0 6px 6px 0;cursor:pointer;font-size:14px}
+  .x{float:right}.t{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;min-width:480px}td,th{border:1px solid #ccd;padding:7px;text-align:left;vertical-align:top}th{background:#f3e7c6}
+  pre,pre *{font-family:ui-monospace,monospace}pre{overflow-x:auto;background:#eef3f4;padding:10px;border-radius:6px;font-size:13px}
+  summary{cursor:pointer;padding:6px 0;font-weight:600}a{color:#0b5c8a}
+  </style>
+  <section hidden role="dialog" aria-label="Study Base"><main>
+  <button class="x" data-a="close">Close</button><h2>Study Base: Sanskrit, Pāṇini and modern research</h2>
+  <p><button data-a="word">Download Word</button></p>
+  <nav aria-label="Contents">${PARTS.map(([t], i) => `<button data-go="${i}">${i + 1}. ${t}</button>`).join("")}</nav>
+  ${body()}</main></section>`;
+  document.documentElement.append(host);
+  const panel = root.querySelector("section");
+  root.addEventListener("click", e => {
+    const d = e.target.dataset || {};
+    if (d.a === "close") panel.hidden = true;
+    if (d.go) root.getElementById("p" + d.go).scrollIntoView();
+    if (d.a === "word") {
+      const link = document.createElement("a");
+      const doc = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Study Base</title></head><body><h1>Study Base: Sanskrit, Pāṇini and modern research</h1>${body().replace(/<\/?details>/g, "").replace(/summary>/g, "h4>")}</body></html>`;
+      link.href = URL.createObjectURL(new Blob(["\ufeff" + doc], { type: "application/msword" }));
+      link.download = "study-base.doc";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+  });
+  addEventListener("keydown", e => { if (e.key === "Escape") panel.hidden = true; });
+  const icon = s => `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6"/></svg>`;
+  function add() {
+    for (const [sel, cls, size, label] of [["#icons", "dico", 34, true], ["#start .pgrid", "ptile", 28, true], ["#tcenter", "tb", 22, false]]) {
+      const box = document.querySelector(sel);
+      if (!box || !box.children.length || box.querySelector("[data-st]")) continue;
+      const b = document.createElement("button");
+      b.className = cls;
+      b.dataset.st = "1";
+      b.title = "Study Base";
+      b.setAttribute("aria-label", "Study Base");
+      b.innerHTML = icon(size) + (label ? "<span>Study Base</span>" : "");
+      b.onclick = () => { document.getElementById("start").hidden = true; panel.hidden = false; };
+      cls === "ptile" ? box.prepend(b) : box.append(b);
+    }
+  }
+  new MutationObserver(add).observe(document.body, { childList: true, subtree: true });
+  add();
+  const desk = document.getElementById("desk");
+  if (desk) new MutationObserver(() => { if (desk.hidden) panel.hidden = true; }).observe(desk, { attributes: true, attributeFilter: ["hidden"] });
+})();
+</script>
+<!-- THESIS ROADMAP: additive block -->
+<script>
+(() => {
+  const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+  const list = s => s.split("|");
+  /* field: topics | settings | what to measure | who can use the result | involves people or patient data */
+  const FIELDS = {
+    "Hospitals and clinical services": [list("outpatient waiting time|discharge summary errors|hand hygiene compliance|missed follow-up visits|medication record mismatches|emergency triage documentation"), list("a district hospital|a private multi-speciality hospital|a primary health centre"), "rate of errors or delays per 100 cases", "Hospitals, health departments, health software firms", true],
+    "Medical laboratories": [list("sample rejection|turnaround time for reports|transcription errors|critical value reporting|reagent wastage|repeat testing"), list("a hospital laboratory|an independent diagnostic laboratory|a small collection centre"), "minutes per report and errors per 1,000 samples", "Diagnostic laboratories, hospitals, equipment and software firms", true],
+    "Ayurveda and health informatics": [list("coding records with ICD-11 traditional medicine terms|a searchable glossary of dravya and guṇa|consistency of terms across practitioners|digitising case sheets"), list("an Ayurveda college hospital|a small clinic network|a university library"), "agreement between two independent experts", "Ayurveda colleges, researchers, health record vendors", true],
+    "Sanskrit and computing": [list("sandhi-aware search|checking AI-written Sanskrit|rule exceptions in business software|prosody for test case generation|knowledge graphs from śāstra texts"), list("a university Sanskrit department|a software team|an open-source project"), "accuracy against an expert-checked test set", "Universities, publishers, software companies", false],
+    "Science and engineering": [list("low-cost water quality sensing|battery life in field devices|reproducibility of student experiments|open hardware for teaching"), list("a college laboratory|a start-up workshop|a field site"), "error against a reference instrument", "Laboratories, manufacturers, start-ups", false],
+    "Agriculture and drones": [list("early detection of crop stress|irrigation scheduling|spray coverage from drones|post-harvest loss"), list("a farmer producer organisation|an agricultural college farm|a smallholder cluster"), "yield, water or loss per acre", "Farmer groups, agri-tech firms, insurers", true],
+    "Education and skills": [list("teaching logic through Pāṇinian rules|spoken English confidence|coding for beginners|retention through recitation and recall"), list("a school|a degree college|an online learner group"), "change in test score against a comparison group", "Schools, training firms, education start-ups", true],
+    "Business and self-employment": [list("office setup for small firms|record keeping for micro businesses|procurement delays|internal audit for start-ups|IT helpdesk response"), list("a set of small businesses|a start-up incubator|a service company"), "hours or rupees saved per month", "Start-ups, SMEs, consultants, corporates", true]
+  };
+  /* design: how | expected results | months for a student thesis */
+  const DESIGNS = {
+    "Systematic review": ["Fix search terms and inclusion rules in advance, search at least two databases, have two people screen, then summarise the evidence.", "A table of what is known, how strong it is, and the gaps.", 6],
+    "Baseline audit": ["Define one standard, collect current records, compare them with the standard, and report the gap.", "A measured starting figure and the commonest causes of the gap.", 4],
+    "Survey and interviews": ["Pilot a short questionnaire, choose participants by a stated rule, then analyse answers and themes.", "A picture of needs and obstacles. It shows opinions, not cause.", 5],
+    "Build and validate a tool": ["Build the smallest working version, agree a reference answer, and test on cases not used in building it.", "Accuracy, failure types and time taken. It may perform worse than the current method.", 9],
+    "Before-and-after improvement": ["Measure for several weeks, introduce one change, measure again, and record other things that changed.", "A change in the measure, or none. Without a comparison group it cannot prove cause.", 8],
+    "Comparative study": ["Compare two methods or groups with the same measure, deciding the analysis before collecting data.", "The size of the difference and its uncertainty, which may be too small to matter.", 10]
+  };
+  const names = Object.keys(FIELDS), designs = Object.keys(DESIGNS);
+  const total = names.reduce((n, f) => n + FIELDS[f][0].length * FIELDS[f][1].length * designs.length, 0);
+  const cap = s => s[0].toUpperCase() + s.slice(1);
+
+  function roadmap(field, design, topic, setting, who) {
+    const [, , measure, users, people] = FIELDS[field], [how, expect, months] = DESIGNS[design];
+    const review = design === "Systematic review";
+    const q = review ? `What does published evidence show about ${topic}?` : `In ${setting}, what can a ${design.toLowerCase()} show about ${topic}?`;
+    const h = (t, b) => `<h3>${t}</h3>${b}`, ul = a => `<ul>${a.map(x => `<li>${x}</li>`).join("")}</ul>`;
+    return `<h2>${esc(cap(topic))}: ${review ? "a systematic review" : "a " + design.toLowerCase() + " in " + setting}</h2><p><b>For:</b> ${who} · <b>Field:</b> ${field}</p>` +
+      h("1. Problem and research question", `<p>${esc(q)}</p>`) +
+      h("2. Hypothesis or aim", `<p>${review ? "Aim: to map the evidence and its gaps." : design === "Survey and interviews" || design === "Baseline audit" ? "Aim: to describe the present position. No hypothesis is assumed." : esc(`Hypothesis: the change or tool studied will improve the ${measure}. Null hypothesis: it will not.`)}</p>`) +
+      h("3. Objectives", ul([esc(`Review earlier work on ${topic}.`), `Decide the measure: ${review ? "quality and findings of included studies" : measure}.`, "Collect and analyse the data by a plan written in advance.", "State limits and next steps."])) +
+      h("4. Method", `<p>${how}</p>`) +
+      h("5. Data and sample", `<p>${review ? "Published studies; record every exclusion and its reason." : "Work out the sample size with a guide or statistician before starting. Record where each figure comes from."}</p>`) +
+      h("6. Ethics and permissions", `<p>${!review && people ? "Get written permission from the site, ethics committee approval and consent before collecting anything. Remove names from records. Clinical trials in India also need CTRI registration." : "Respect licences and cite sources. Ask your institution whether ethics review is needed."}</p>`) +
+      h("7. Road map", `<table border="1" cellpadding="6"><tr><th>Stage</th><th>Months (indicative)</th><th>Output</th></tr>` +
+        [["Reading and proposal", 0, .25, "Approved proposal"], ["Permissions and pilot", .25, .4, "Tested forms or prototype"], ["Data collection", .4, .7, "Clean data set"], ["Analysis", .7, .85, "Tables and findings"], ["Writing and sharing", .85, 1, "Thesis, paper or report"]]
+          .map(([s, a, b, o]) => `<tr><td>${s}</td><td>${Math.floor(a * months) + 1} to ${Math.max(Math.floor(a * months) + 1, Math.ceil(b * months))}</td><td>${o}</td></tr>`).join("") + "</table>") +
+      h("8. Expected results", `<p>${expect}</p><p><small>These are possibilities to test, not promised findings.</small></p>`) +
+      h("9. Who can use it", `<p>${users}.</p>` + ul(["Students: a thesis chapter set and a paper.", "Self-employed: a paid audit or pilot service, once the method has worked.", "Organisations: a small pilot with agreed measures before wider use."])) +
+      h("10. Thesis chapters", `<ol><li>Introduction</li><li>Review of literature</li><li>Aim and objectives</li><li>Materials and methods</li><li>Results</li><li>Discussion and limitations</li><li>Conclusion and recommendations</li><li>References and annexures</li></ol>`);
+  }
+
+  const host = document.createElement("div");
+  host.id = "thesis-road";
+  const root = host.attachShadow({ mode: "open" });
+  const opts = a => a.map(x => `<option>${x}</option>`).join("");
+  root.innerHTML = `<style>
+  :host{all:initial}
+  *{box-sizing:border-box;font-family:system-ui,sans-serif}
+  section{position:fixed;inset:0;overflow:auto;z-index:2147483647;background:#fff;color:#14232b;padding:16px;font-size:15px;line-height:1.55}
+  section[hidden]{display:none}
+  main{display:block;max-width:820px;margin:auto}
+  h2{margin:12px 0 6px;font-size:21px}h3{margin:18px 0 4px;font-size:16px;color:#7a5200}
+  label{display:block;font-weight:600;margin-top:8px}
+  select,input{width:100%;padding:9px;font-size:15px;border:1px solid #789;border-radius:6px;background:#fff;color:#14232b}
+  button{background:#12343b;color:#fff;border:0;border-radius:6px;padding:9px 14px;margin:8px 6px 0 0;cursor:pointer;font-size:14px}
+  .x{float:right;margin:0}
+  table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd;padding:6px;text-align:left}
+  a{color:#0b5c8a;margin-right:14px;display:inline-block}
+  </style>
+  <section hidden role="dialog" aria-label="Thesis Roadmap"><main>
+  <button class="x" data-a="close">Close</button>
+  <h2>Thesis Roadmap</h2>
+  <p>Pick a field and design to get a study plan. There are ${total.toLocaleString("en-IN")} built-in combinations, and you can type any topic of your own. Plans come from templates, not from an AI, so check each one with a guide or domain expert.</p>
+  <label for="who">I am a</label><select id="who">${opts(["Researcher", "Student", "Self-employed aspirant", "Company or corporate team", "Medical laboratory", "Hospital"])}</select>
+  <label for="field">Field</label><select id="field">${opts(names)}</select>
+  <label for="design">Study design</label><select id="design">${opts(designs)}</select>
+  <label for="own">Your own topic (optional)</label><input id="own" placeholder="Leave empty to get ideas">
+  <button data-a="make">Make roadmap</button><button data-a="next">Another idea</button><button data-a="word">Download Word</button><button data-a="ai">Copy as AI prompt</button><span id="note" role="status"></span>
+  <p id="links"></p><div id="out" role="status"></div>
+  </main></section>`;
+  document.documentElement.append(host);
+  const $ = s => root.querySelector(s), panel = $("section");
+  let n = 0, topicNow = "";
+
+  function make() {
+    const field = $("#field").value, [topics, settings] = FIELDS[field], own = $("#own").value.trim();
+    topicNow = own || topics[n % topics.length];
+    $("#out").innerHTML = roadmap(field, $("#design").value, topicNow, settings[(own ? n : Math.floor(n / topics.length)) % settings.length], $("#who").value);
+    const q = encodeURIComponent(topicNow);
+    $("#links").innerHTML = "<b>Check earlier work:</b><br>" + [["Google Scholar", "https://scholar.google.com/scholar?q="], ["PubMed", "https://pubmed.ncbi.nlm.nih.gov/?term="], ["arXiv", "https://arxiv.org/search/?searchtype=all&query="]]
+      .map(([t, u]) => `<a href="${u}${q}" target="_blank" rel="noopener">${t}</a>`).join("") + `<a href="https://shodhganga.inflibnet.ac.in" target="_blank" rel="noopener">Shodhganga (Indian theses)</a>`;
+  }
+  const save = (name, text, type) => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  root.addEventListener("click", async e => {
+    const a = e.target.dataset?.a;
+    if (!a) return;
+    if (a === "close") { panel.hidden = true; return; }
+    if (a === "next") { n++; $("#own").value = ""; }
+    if (a === "make" || a === "next") { make(); return; }
+    if (!$("#out").innerHTML) make();
+    if (a === "word") save("thesis-roadmap.doc", `\ufeff<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>${$("#out").innerHTML}</body></html>`, "application/msword");
+    if (a === "ai") {
+      const text = "Improve this research roadmap. Point out weaknesses, suggest a sample size method, and cite only sources I can verify.\n\n" + $("#out").innerText;
+      try { await navigator.clipboard.writeText(text); $("#note").textContent = " Copied."; }
+      catch (x) { save("prompt.txt", text, "text/plain"); $("#note").textContent = " Saved as prompt.txt."; }
+    }
+  });
+  addEventListener("keydown", e => { if (e.key === "Escape") panel.hidden = true; });
+  const open = () => { panel.hidden = false; };
+
+  /* highlight on the opening page */
+  const guide = document.querySelector("#twx main");
+  if (guide) {
+    const card = document.createElement("div");
+    card.style.cssText = "border:2px solid #d8a84e;border-radius:14px;padding:16px;margin:16px 0;text-align:center;background:#fff";
+    card.innerHTML = `<p style="margin:0 0 10px"><b>Thesis Roadmap:</b> turn a research idea into a study plan with stages and expected results.</p><button type="button" style="background:#14233f;color:#fff;border:0;padding:12px 22px;cursor:pointer">Open Thesis Roadmap</button>`;
+    card.querySelector("button").onclick = open;
+    const first = guide.querySelector("h2");
+    first ? first.parentNode.before(card) : guide.append(card);
+  }
+
+  const icon = s => `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>`;
+  function add() {
+    for (const [sel, cls, size, label] of [["#icons", "dico", 34, true], ["#start .pgrid", "ptile", 28, true], ["#tcenter", "tb", 22, false]]) {
+      const box = document.querySelector(sel);
+      if (!box || !box.children.length || box.querySelector("[data-rm]")) continue;
+      const b = document.createElement("button");
+      b.className = cls;
+      b.dataset.rm = "1";
+      b.title = "Thesis Roadmap";
+      b.setAttribute("aria-label", "Thesis Roadmap");
+      b.innerHTML = icon(size) + (label ? "<span>Thesis Roadmap</span>" : "");
       b.onclick = () => { document.getElementById("start").hidden = true; open(); };
       cls === "ptile" ? box.prepend(b) : box.append(b);
     }
