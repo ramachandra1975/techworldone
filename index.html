@@ -1866,6 +1866,13 @@ const table=(head,rows)=>'<table border="1" cellpadding="6" style="border-collap
 const flow=steps=>'<table cellpadding="4" style="width:100%;text-align:center">'+steps.map((s,i)=>(i?'<tr><td>↓</td></tr>':'')+'<tr><td style="border:2px solid #a87a1f;background:#fdf3dc">'+s+'</td></tr>').join('')+'</table>';
 
 const DOC=`<h1>TechWorld: an experiment in language, logic and AI</h1>
+<div class="tw-new"><h2>New: Innovation Lab, Virtual Library and My Workspace</h2>
+<p>Find these three icons on the desktop and in the Start menu, or open them here.</p>
+<ul>
+<li><b>Innovation Lab:</b> choose a field and describe a problem. Ideas are samples until an AI server is connected.</li>
+<li><b>Virtual Library:</b> links to open research and Sanskrit sources.</li>
+<li><b>My Workspace:</b> shows your token balance. Each idea uses 2,000 of 50,000 tokens, and they refill two hours after running out.</li>
+</ul></div>
 <h2>What it is</h2><p>An early browser prototype for building and recording small tests of AI systems, using Sanskrit and Devanagari as the base.</p>
 <h2>Why, and the aim</h2><p>To find out how well an AI follows explicit rules of script, sound, grammar and arithmetic, to keep records that can be compared over many years, and to keep this heritage in active use.</p>
 <h2>What is being tested</h2>${list(['Does the AI read and write Devanagari correctly?','Does it follow a stated rule, not only guess?','Do grammar tags or a rule checker improve its answers?'])}
@@ -3187,6 +3194,7 @@ box.innerHTML=`<h2>Your code repository</h2>
 const first=main.querySelector('h2');
 first?first.before(box):main.append(box);
 })();
+</script>
   <script>
 (() => {
 const P = { // name: [endpoint, default model]
@@ -3422,6 +3430,7 @@ $('nix').onclick = () => save('techworld-startup.sh', [
   if (desk && panel) new MutationObserver(() => { if (desk.hidden) panel.hidden = true; })
     .observe(desk, { attributes: true, attributeFilter: ['hidden'] });
 })();
+</script>
 <script>
 (function () {
   const CAP = 50000, COST = 2000, WAIT = 2 * 60 * 60 * 1000, KEY = "tw_tokens";
@@ -3443,10 +3452,8 @@ $('nix').onclick = () => save('techworld-startup.sh', [
 <style>
   :host{all:initial}
   *{box-sizing:border-box;font-family:system-ui,sans-serif}
-  nav{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483647;display:flex;max-width:calc(100% - 24px);background:#12343b;border-radius:10px;overflow:hidden}
-  nav button{flex:1;background:none;border:0;border-top:4px solid transparent;color:#fff;padding:12px 14px;font-size:15px;cursor:pointer}
-  nav button[aria-pressed="true"]{border-top-color:#f2b134}
-  section{position:fixed;left:0;right:0;bottom:72px;max-height:70vh;overflow:auto;z-index:2147483646;background:#fff;color:#14232b;padding:20px;border-top:1px solid #12343b}
+  .x{position:sticky;top:0;float:right;background:#12343b;color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
+  section{position:fixed;left:0;right:0;bottom:48px;max-height:calc(100vh - 60px);overflow:auto;z-index:2147483646;background:#fff;color:#14232b;padding:20px;border-top:1px solid #12343b}
   section[hidden]{display:none}
   .in{max-width:640px;margin:auto}
   h2{margin:0 0 12px;font-size:20px}
@@ -3474,12 +3481,8 @@ $('nix').onclick = () => save('techworld-startup.sh', [
   <p class="status"></p>
   <progress max="${CAP}"></progress>
   <p>API keys need a secure server, and drive folders need a desktop app. Neither is connected yet.</p>
-</div></section>
-<nav>
-  <button data-t="lab" aria-pressed="false">Innovation Lab</button>
-  <button data-t="library" aria-pressed="false">Virtual Library</button>
-  <button data-t="space" aria-pressed="false">My Workspace</button>
-</nav>`;
+</div></section>`;
+    root.querySelectorAll("section").forEach(s => s.insertAdjacentHTML("afterbegin", '<button class="x">Close</button>'));
 
     const $ = s => root.querySelector(s);
     let state = { left: CAP, refillAt: 0 };
@@ -3498,11 +3501,48 @@ $('nix').onclick = () => save('techworld-startup.sh', [
       $(".go").textContent = state.refillAt ? `Refills in ${mins} minutes` : "Generate idea";
     }
 
-    root.querySelectorAll("nav button").forEach(btn => btn.onclick = () => {
-      const open = btn.getAttribute("aria-pressed") !== "true";
-      root.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-pressed", String(open && b === btn)));
-      root.querySelectorAll("section").forEach(s => s.hidden = !(open && s.id === btn.dataset.t));
-    });
+    const show = id => root.querySelectorAll("section").forEach(s => s.hidden = s.id !== id);
+    root.querySelectorAll(".x").forEach(b => b.onclick = () => show(""));
+    addEventListener("keydown", e => { if (e.key === "Escape") show(""); });
+
+    /* three separate icons: on the desktop and in the Start menu */
+    const apps = [["lab", "Innovation Lab", "chip"], ["library", "Virtual Library", "file"], ["space", "My Workspace", "drive"]];
+    function addIcons() {
+      for (const [box, cls, size] of [[document.querySelector("#icons"), "dico", 34], [document.querySelector("#start .pgrid"), "ptile", 28]]) {
+        if (!box || !box.children.length) continue;
+        for (const [id, name, icon] of apps) {
+          if (box.querySelector('[data-tw="' + id + '"]')) continue;
+          const b = document.createElement("button");
+          b.className = cls;
+          b.dataset.tw = id;
+          b.innerHTML = ico(icon, size) + "<span>" + name + "</span>";
+          b.onclick = () => { document.querySelector("#start").hidden = true; refresh(); show(id); };
+          box.append(b);
+        }
+      }
+    }
+    /* the same three on the opening guide page; the text itself is part of DOC */
+    const box = document.querySelector("#twx .tw-new");
+    if (box) {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;flex-wrap:wrap;gap:12px";
+      for (const [id, name, icon] of apps) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:6px;width:120px;padding:12px 6px;border:1px solid #d9b765;border-radius:12px;background:#fff;color:#14233f;cursor:pointer;font:600 14px system-ui,sans-serif";
+        b.innerHTML = ico(icon, 32) + "<span>" + name + "</span>";
+        b.onclick = () => { refresh(); show(id); };
+        row.append(b);
+      }
+      box.querySelectorAll(":scope > div").forEach(d => box.before(d)); // earlier add-ons land inside
+      box.querySelector(":scope > ul").before(row);
+      const first = box.parentNode.querySelector("h2");
+      if (first && !box.contains(first)) first.before(box);
+    }
+    new MutationObserver(addIcons).observe(document.body, { childList: true, subtree: true });
+    addIcons();
+    const desk = document.querySelector("#desk");
+    if (desk) new MutationObserver(() => { if (desk.hidden) show(""); }).observe(desk, { attributes: true, attributeFilter: ["hidden"] });
 
     $(".go").onclick = async () => {
       refresh();
@@ -3532,6 +3572,386 @@ $('nix').onclick = () => save('techworld-startup.sh', [
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
+})();
+</script>
+<!-- SANSKRIT RESEARCH IDEAS: additive block; also moves the menu to the bottom left -->
+<style>
+#tcenter{left:4px!important;transform:none!important}
+#start{left:8px!important;transform:none!important}
+#tsk{display:flex;gap:2px;border-left:1px solid var(--line);margin-left:4px;padding-left:4px}
+@media(max-width:899px){#tsk{display:none}}
+@media(max-width:600px){#tcenter>:not(#startbtn){display:none!important}#task .tray button{padding:4px}}
+</style>
+<script>
+(() => {
+  const svg = (d, s) => `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const ideas = [
+    { id: "rules", name: "Sūtra Rules", icon: '<path d="M4 6h16M8 12h12M12 18h8"/>',
+      what: "A small language for business and compliance rules that borrows Pāṇini’s devices: a heading that sets scope (adhikāra), terms carried down from earlier rules (anuvṛtti), and exceptions that override general rules (utsarga and apavāda).",
+      who: "Software companies, insurers, auditors and anyone who maintains long rule books.",
+      first: "Encode 30 real rules from one office process. Compare length, errors and time to change them with ordinary code.",
+      notice: "Publish the examples as open source and write up the comparison, including where it does worse.",
+      tier: "Established: these devices exist in the Aṣṭādhyāyī. Untested: that they make business rules easier to maintain." },
+    { id: "karaka", name: "Kāraka Check", icon: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>',
+      what: "A requirements checker that asks for the six kāraka roles of each action (agent, object, instrument, recipient, source, location) and flags the missing ones. It can work on English specifications.",
+      who: "Software teams, testers, consultants and startups writing specifications.",
+      first: "A form that takes one requirement per line and lets the writer fill the six roles. Count the gaps it finds in real documents.",
+      notice: "Offer a free check of one specification to a few startups and publish anonymised results with their permission.",
+      tier: "Established: kāraka theory, and similar role labelling in language processing. Untested: that it reduces software defects." },
+    { id: "verify", name: "Grammar Verifier", icon: '<path d="M4 12l5 5L20 6"/><path d="M4 20h16"/>',
+      what: "A checker for Sanskrit written by AI: test each word form against a rule-based Pāṇinian generator and show the derivation, or mark it as unverified.",
+      who: "Researchers, teachers, publishers, translators and AI companies.",
+      first: "Connect an open generator such as vidyut-prakriya and measure how many forms from one AI model it can confirm.",
+      notice: "Release a public test set and a score table that others can reproduce.",
+      tier: "Established: open Pāṇinian generators exist. Limit: a valid form does not show that the sentence or its meaning is right." },
+    { id: "search", name: "Śāstra Search", icon: '<path d="M4 5h7v14H4zM13 5h7v14h-7z"/><path d="M6 9h3M15 9h3"/>',
+      what: "Search that matches words across sandhi and inflection, and shows the source passage for every result.",
+      who: "Scholars, students, universities and libraries.",
+      first: "Index a few texts whose licences allow it, then compare results with plain text search on 50 questions.",
+      notice: "Present it to university Sanskrit departments with the 50 questions and their answers.",
+      tier: "Established: segmenters and morphological tools exist. Difficulty: sandhi splitting is often ambiguous." },
+    { id: "chandas", name: "Chandas Lab", icon: '<path d="M3 16h3V8h4v8h4V8h4v8h3"/>',
+      what: "A learning and testing kit built on Piṅgala’s prosody: light and heavy syllables as a two-symbol system, used to teach binary counting and to list every input pattern of a given length for software tests.",
+      who: "Schools, coding learners, musicians and test engineers.",
+      first: "Type a length, see every pattern, and export them as test cases.",
+      notice: "Short demonstration videos and a free classroom worksheet.",
+      tier: "Established: the combinatorial methods in the Chandaḥśāstra tradition. They teach binary ideas, but modern computing did not come from them as far as I know." }
+  ];
+
+  const host = document.createElement("div");
+  const root = host.attachShadow({ mode: "open" });
+  root.innerHTML = `<style>
+  :host{all:initial}
+  *{box-sizing:border-box;font-family:system-ui,sans-serif}
+  section{position:fixed;left:0;bottom:48px;width:min(560px,100%);max-height:calc(100vh - 60px);overflow:auto;z-index:2147483646;background:#fff;color:#14232b;padding:20px;border:1px solid #12343b;font-size:15px;line-height:1.5}
+  section[hidden]{display:none}
+  h2{font-size:20px;margin:0 0 12px}h3{font-size:14px;margin:14px 0 2px;color:#7a5200}p{margin:0}
+  button{float:right;background:#12343b;color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
+  </style><section hidden role="dialog"></section>`;
+  document.documentElement.append(host);
+  const panel = root.querySelector("section");
+  const close = () => { panel.hidden = true; };
+  const open = x => {
+    panel.innerHTML = `<button>Close</button><h2>${x.name}</h2><p>${x.what}</p>
+    <h3>Who benefits</h3><p>${x.who}</p><h3>First prototype</h3><p>${x.first}</p>
+    <h3>Getting it noticed</h3><p>${x.notice}</p><h3>Evidence</h3><p>${x.tier}</p>
+    <h3>Status</h3><p>A research proposal, not a working tool yet.</p>`;
+    panel.querySelector("button").onclick = close;
+    panel.hidden = false;
+    panel.scrollTop = 0;
+  };
+  addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+
+  function add() {
+    const bar = document.getElementById("tcenter");
+    if (bar && !document.getElementById("tsk")) {
+      const span = document.createElement("span");
+      span.id = "tsk";
+      for (const x of ideas) {
+        const b = document.createElement("button");
+        b.className = "tb";
+        b.title = x.name;
+        b.setAttribute("aria-label", x.name);
+        b.innerHTML = svg(x.icon, 22);
+        b.onclick = () => open(x);
+        span.append(b);
+      }
+      bar.append(span);
+    }
+    const grid = document.querySelector("#start .pgrid");
+    if (grid && grid.children.length && !grid.querySelector("[data-sk]")) {
+      grid.prepend(...ideas.map(x => {
+        const b = document.createElement("button");
+        b.className = "ptile";
+        b.dataset.sk = x.id;
+        b.innerHTML = svg(x.icon, 28) + "<span>" + x.name + "</span>";
+        b.onclick = () => { document.getElementById("start").hidden = true; open(x); };
+        return b;
+      }));
+    }
+  }
+  new MutationObserver(add).observe(document.body, { childList: true, subtree: true });
+  add();
+  const desk = document.getElementById("desk");
+  if (desk) new MutationObserver(() => { if (desk.hidden) close(); }).observe(desk, { attributes: true, attributeFilter: ["hidden"] });
+})();
+</script>
+<!-- PANINI TEST BENCH: additive block -->
+<script>
+(() => {
+  const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+  /* [term, plain meaning, reference, metaphor, use in code, keywords] */
+  const METHODS = [
+    ["utsarga / apavāda","general rule and exception","traditional principle of interpretation","a general road and a bypass","the more specific rule overrides the general one","except|unless|special|exempt|override|discount|waiver|priority"],
+    ["vipratiṣedhe paraṃ kāryam","what to do when rules conflict","Aṣṭādhyāyī 1.4.2 (reading disputed)","the later order replaces the earlier","traditional reading: between rules of equal strength, the later one wins","conflict|clash|both|contradict|precedence|which rule"],
+    ["adhikāra","a governing heading","Pāṇinian rule organisation","a roof over several rooms","a scope whose condition applies to every rule inside it","department|region|category|section|module|scope|only for|within"],
+    ["anuvṛtti","terms carried into later rules","Pāṇinian rule organisation","a refrain that need not be repeated","a rule inherits the conditions of the rule before it","repeat|same|also|again|further|in addition|level"],
+    ["saṃjñā","a defined technical term","e.g. 1.1.1 vṛddhir ādaic","naming a thing once","definitions that rules can reuse","define|called|means|type|term|classify|eligible"],
+    ["pratyāhāra","a short name for a whole set","built from the Śiva Sūtras","one label on a tied bundle","compact codes for groups of values","group|set|list|all|codes|abbreviat|many values"],
+    ["pūrvatrāsiddham","staged application","Aṣṭādhyāyī 8.2.1","a sealed earlier room","later stages stay invisible to earlier ones, as in a pipeline","stage|step|pipeline|after|before|sequence|approval|workflow"],
+    ["kāraka","the roles around an action","Aṣṭādhyāyī 1.4.23 onwards","the cast of a scene","check who acts, on what, by what means, for whom, from where and where","who|requirement|send|receive|request|user|api|process|pay"]
+  ];
+  const STUDIES = [
+    ["Ingerman (1967), “Pāṇini-Backus Form” suggested","Letter comparing Pāṇini’s notation with Backus’s. Later scholars call the comparison simplified: it leaves out rule ordering, blocking and scope.","https://dl.acm.org/doi/10.1145/363162.363165"],
+    ["Briggs (1985), Knowledge representation in Sanskrit and AI","Compares the grammarians’ analysis with AI knowledge representation. It is not evidence that Sanskrit is the best programming language.","https://scholar.google.com/scholar?q=Briggs+Knowledge+representation+in+Sanskrit+and+artificial+intelligence"],
+    ["Penn & Kiparsky (2012), Pāṇini and generative capacity","Compares Pāṇinian rules with formal replacement systems.","https://aclanthology.org/C12-2092/"],
+    ["Rajpopat (2022), In Pāṇini We Trust","Thesis proposing a new account of rule conflict and 1.4.2.","https://www.repository.cam.ac.uk/handle/1810/332654"],
+    ["Kiparsky, 2026 revision of a paper on Pāṇini","Discusses 1.4.2 and disputes Rajpopat’s reading. Read it with the thesis.","https://web.stanford.edu/~kiparsky/Papers/panini-2026.rev.pdf"],
+    ["SanskritShala (arXiv 2302.09527)","A neural toolkit for Sanskrit language processing.","https://arxiv.org/abs/2302.09527"],
+    ["Vidyut","Open software for Sanskrit, including Pāṇinian word generation.","https://github.com/ambuda-org/vidyut"]
+  ];
+
+  /* ---------- rule engine ---------- */
+  const val = v => { v = v.trim().toLowerCase(); return v !== "" && !isNaN(v) ? Number(v) : v; };
+  function cond(t) {
+    const m = t.trim().match(/^([\w ]+?)\s*(>=|<=|!=|=|>|<)\s*([^<>=!]+)$/);
+    if (!m) throw new Error('Cannot read the condition "' + t.trim() + '"');
+    return [m[1].trim().toLowerCase(), m[2], val(m[3])];
+  }
+  const conds = (t, defs) => t.split(/\s+and\s+/i).flatMap(p => Object.hasOwn(defs, p.trim().toLowerCase()) ? defs[p.trim().toLowerCase()] : [cond(p)]);
+  function parse(text) {
+    const defs = Object.create(null), rules = []; let scope = [], prev = [];
+    text.split("\n").forEach((raw, i) => {
+      const line = raw.trim(); let m;
+      if (!line || line.startsWith("#")) return;
+      try {
+        if ((m = line.match(/^define\s+([^:]+):\s*(.+)$/i))) defs[m[1].trim().toLowerCase()] = conds(m[2], defs);
+        else if ((m = line.match(/^scope\s+(.+)$/i))) { scope = conds(m[1], defs); prev = []; }
+        else if (/^end$/i.test(line)) { scope = []; prev = []; }
+        else if ((m = line.match(/^(if|and)\s+(.+?)\s+then\s+(.+)$/i))) {
+          const inherit = m[1].toLowerCase() === "and";
+          if (inherit && !prev.length) throw new Error("AND needs an earlier IF rule to inherit from");
+          const own = (inherit ? prev : []).concat(conds(m[2], defs));
+          prev = own;
+          rules.push({ line: i + 1, when: scope.concat(own), then: m[3].trim() });
+        } else throw new Error("Start the line with DEFINE, SCOPE, END, IF or AND");
+      } catch (e) { throw new Error("Line " + (i + 1) + ": " + e.message); }
+    });
+    if (!rules.length) throw new Error("Add at least one IF ... THEN ... rule");
+    return rules;
+  }
+  function facts(t) {
+    const f = Object.create(null);
+    t.split(",").forEach(p => {
+      const c = cond(p);
+      if (c[1] !== "=") throw new Error('Write facts as name = value, not "' + p.trim() + '"');
+      f[c[0]] = c[2];
+    });
+    return f;
+  }
+  function holds([k, op, v], f) {
+    if (!(k in f)) return false;
+    const x = f[k];
+    if (op === "=") return x === v;
+    if (op === "!=") return x !== v;
+    if (typeof x !== "number" || typeof v !== "number") return false;
+    return op === ">" ? x > v : op === "<" ? x < v : op === ">=" ? x >= v : x <= v;
+  }
+  function implies([k, o, v], [K, O, V]) {
+    if (k !== K) return false;
+    if (o === O && v === V) return true;
+    if (o === "=") return holds([K, O, V], { [K]: v });
+    if (typeof v !== "number" || typeof V !== "number") return false;
+    if (o[0] === ">" && O[0] === ">") return v > V || (v === V && !(o === ">=" && O === ">"));
+    if (o[0] === "<" && O[0] === "<") return v < V || (v === V && !(o === "<=" && O === "<"));
+    return false;
+  }
+  const covers = (a, b) => b.when.every(y => a.when.some(x => implies(x, y)));
+  function decide(rules, f) {
+    const hit = rules.filter(r => r.when.every(c => holds(c, f)));
+    if (!hit.length) return { result: "no rule applies", why: "No condition set matched the facts." };
+    const best = hit.filter(r => !hit.some(o => o !== r && covers(o, r) && !covers(r, o)));
+    const win = best[best.length - 1];
+    let why = "Matched lines " + hit.map(r => r.line).join(", ") + ". Line " + win.line + " won";
+    if (hit.length > best.length) why += "; more specific rules set aside general ones (apavāda)";
+    if (best.length > 1) why += "; unrelated rules remained, so the later one was taken (traditional reading of 1.4.2)";
+    return { result: win.then, why: why + "." };
+  }
+  function python(rules, tests) {
+    const j = o => JSON.stringify(JSON.stringify(o));
+    return `import json, operator
+# Generated by the Panini Test Bench
+RULES = json.loads(${j(rules)})
+TESTS = json.loads(${j(tests)})
+OPS = {"=": operator.eq, "!=": operator.ne, ">": operator.gt, "<": operator.lt, ">=": operator.ge, "<=": operator.le}
+def num(x): return isinstance(x, (int, float))
+def holds(c, f):
+    k, op, v = c
+    if k not in f: return False
+    if op not in ("=", "!=") and not (num(f[k]) and num(v)): return False
+    return OPS[op](f[k], v)
+def implies(a, b):
+    (k, o, v), (K, O, V) = a, b
+    if k != K: return False
+    if o == O and v == V: return True
+    if o == "=": return holds(b, {K: v})
+    if not (num(v) and num(V)): return False
+    if o[0] == ">" and O[0] == ">": return v > V or (v == V and not (o == ">=" and O == ">"))
+    if o[0] == "<" and O[0] == "<": return v < V or (v == V and not (o == "<=" and O == "<"))
+    return False
+def covers(a, b): return all(any(implies(x, y) for x in a["when"]) for y in b["when"])
+def decide(f):
+    hit = [r for r in RULES if all(holds(c, f) for c in r["when"])]
+    if not hit: return "no rule applies"
+    best = [r for r in hit if not any(o is not r and covers(o, r) and not covers(r, o) for o in hit)]
+    return best[-1]["then"]
+for t in TESTS:
+    got = decide(t["facts"])
+    mark = "" if t["expected"] is None else ("PASS" if got.lower() == t["expected"].lower() else "FAIL")
+    print(t["facts"], "->", got, mark)
+`;
+  }
+
+  const host = document.createElement("div");
+  host.id = "panini-bench";
+  const root = host.attachShadow({ mode: "open" });
+  root.innerHTML = `<style>
+  :host{all:initial}
+  *{box-sizing:border-box;font-family:system-ui,sans-serif}
+  section{position:fixed;inset:0;overflow:auto;z-index:2147483647;background:#fff;color:#14232b;padding:16px;font-size:15px;line-height:1.5}
+  section[hidden]{display:none}
+  main{display:block;max-width:760px;margin:auto}
+  h2{margin:0 0 8px;font-size:22px}h3{margin:24px 0 6px;font-size:17px;border-bottom:2px solid #e3c98a}
+  textarea,input{width:100%;padding:10px;border:1px solid #789;border-radius:6px;font-size:15px;color:#14232b;background:#fff}
+  textarea.code{font-family:ui-monospace,monospace;font-size:13px}
+  button{background:#12343b;color:#fff;border:0;border-radius:6px;padding:9px 14px;margin:6px 6px 6px 0;cursor:pointer;font-size:14px}
+  .x{float:right}
+  .card{border:1px solid #ccd;border-radius:8px;padding:10px;margin:8px 0}
+  table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd;padding:6px;text-align:left;vertical-align:top}
+  .pass{color:#14702a;font-weight:700}.fail{color:#b3261e;font-weight:700}
+  a{color:#0b5c8a}
+  </style>
+  <section hidden role="dialog" aria-label="Pāṇini Test Bench"><main>
+  <button class="x" data-a="close">Close</button><h2>Pāṇini Test Bench</h2>
+  <p>Describe a case, pick a method, write rules and test them. Suggestions come from keyword matching, not from an AI.</p>
+  <h3>1. Your case</h3>
+  <textarea id="case" rows="4" aria-label="Case details" placeholder="Example: Purchases above 10,000 need manager approval, except from approved vendors."></textarea>
+  <button data-a="suggest">Suggest methods</button><button data-a="prompt">Copy as a prompt for an AI</button><span id="note" role="status"></span>
+  <div id="methods"></div>
+  <h3>2. Rules</h3>
+  <p>One per line: <b>DEFINE</b> name: condition &middot; <b>SCOPE</b> condition &hellip; <b>END</b> &middot; <b>IF</b> condition <b>THEN</b> result &middot; <b>AND</b> condition <b>THEN</b> result (keeps the previous rule’s conditions).</p>
+  <textarea id="rules" class="code" rows="7" aria-label="Rules">DEFINE large: amount > 10000
+SCOPE department = purchase
+IF amount > 0 THEN clerk approves
+IF large THEN manager approves
+AND vendor = approved THEN auto approve
+END</textarea>
+  <h3>3. Test cases</h3>
+  <p>One per line: facts, then <b>=&gt;</b> the result you expect (optional).</p>
+  <textarea id="tests" class="code" rows="4" aria-label="Test cases">department = purchase, amount = 500 => clerk approves
+department = purchase, amount = 25000 => manager approves
+department = purchase, amount = 25000, vendor = approved => auto approve
+department = sales, amount = 500 => no rule applies</textarea>
+  <button data-a="run">Run tests</button><button data-a="py">Download Python program</button><button data-a="report">Download report</button>
+  <div id="out" role="status"></div>
+  <h3>4. What results you can get</h3>
+  <ul>
+  <li>A decision for each test case, with the rule that won and why.</li>
+  <li>PASS or FAIL against your expected result, so gaps and clashes show up.</li>
+  <li>A Python program that applies the same rules to your test cases.</li>
+  <li>A report to keep or share.</li>
+  </ul>
+  <p>It cannot check that your rules are fair, legal or complete, and it does not analyse Sanskrit text. It borrows Pāṇinian methods; it does not reproduce the Aṣṭādhyāyī.</p>
+  <h3>5. Comparative research</h3>
+  <input id="q" type="search" aria-label="Search research" placeholder="Filter these studies, or type a topic and search online">
+  <button data-a="online">Search online (OpenAlex)</button><button data-a="scholar">Open in Google Scholar</button>
+  <div id="studies"></div><div id="found" role="status"></div>
+  </main></section>`;
+  document.documentElement.append(host);
+  const $ = s => root.querySelector(s), panel = $("section");
+
+  const card = (t, d, u) => `<div class="card"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a><br>${esc(d)}</div>`;
+  const listStudies = () => {
+    const q = $("#q").value.toLowerCase().split(/\s+/).filter(Boolean);
+    const hit = STUDIES.filter(s => q.every(w => (s[0] + " " + s[1]).toLowerCase().includes(w)));
+    $("#studies").innerHTML = hit.map(s => card(...s)).join("") || "<p>None of the listed studies match. Try searching online.</p>";
+  };
+  $("#q").oninput = listStudies;
+  listStudies();
+
+  const ranked = () => {
+    const t = $("#case").value.toLowerCase();
+    return METHODS.map(m => [new Set(t.match(new RegExp("\\b(" + m[5] + ")", "g")) || []), m]).filter(x => x[0].size).sort((a, b) => b[0].size - a[0].size);
+  };
+  function save(name, text) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  function run() {
+    const rules = parse($("#rules").value);
+    const tests = $("#tests").value.split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+      const [f, ...e] = l.split("=>");
+      return { text: f.trim(), facts: facts(f), expected: e.length ? e.join("=>").trim() : null };
+    });
+    if (!tests.length) throw new Error("Add at least one test case");
+    const rows = tests.map(t => {
+      const d = decide(rules, t.facts);
+      return { ...t, ...d, mark: t.expected === null ? "" : d.result.toLowerCase() === t.expected.toLowerCase() ? "PASS" : "FAIL" };
+    });
+    return { rules, tests, rows };
+  }
+  const guard = fn => { try { fn(run()); } catch (e) { $("#out").innerHTML = `<p class="fail">${esc(e.message)}</p>`; } };
+  const show = r => {
+    const n = r.rows.filter(x => x.mark).length, ok = r.rows.filter(x => x.mark === "PASS").length;
+    $("#out").innerHTML = `<p><b>${ok} of ${n} expected results matched.</b></p><table><tr><th>Facts</th><th>Result</th><th>Why</th></tr>` +
+      r.rows.map(x => `<tr><td>${esc(x.text)}</td><td>${esc(x.result)} <span class="${x.mark.toLowerCase()}">${x.mark}</span></td><td>${esc(x.why)}</td></tr>`).join("") + "</table>";
+  };
+
+  const actions = {
+    close: () => { panel.hidden = true; },
+    suggest: () => {
+      const list = ranked();
+      $("#methods").innerHTML = list.length ? list.map(([w, m]) =>
+        `<div class="card"><b>${m[0]}</b>: ${m[1]} <small>(${m[2]})</small><br>Metaphor: ${m[3]}.<br>In code: ${m[4]}.<br><small>Suggested because of: ${esc([...w].join(", "))}</small></div>`).join("")
+        : "<p>No keyword matched. Mention exceptions, conflicts, groups, stages, definitions or who does what.</p>";
+    },
+    prompt: async () => {
+      const text = "Case: " + $("#case").value + "\nCandidate Pāṇinian methods: " + (ranked().map(x => x[1][0]).join(", ") || "none chosen") +
+        "\nPropose rules, test cases and code. Separate established scholarship from your own analogy, and cite sources I can check.\nMy draft rules:\n" + $("#rules").value;
+      try { await navigator.clipboard.writeText(text); $("#note").textContent = "Copied."; }
+      catch (e) { save("prompt.txt", text); $("#note").textContent = "Saved as prompt.txt."; }
+    },
+    run: () => guard(show),
+    py: () => guard(r => { show(r); save("panini_rules.py", python(r.rules, r.tests)); }),
+    report: () => guard(r => { show(r); save("test-report.txt", "CASE\n" + $("#case").value + "\n\nRULES\n" + $("#rules").value + "\n\nRESULTS\n" + r.rows.map(x => `${x.text} -> ${x.result} ${x.mark}\n  ${x.why}`).join("\n")); }),
+    scholar: () => window.open("https://scholar.google.com/scholar?q=" + encodeURIComponent($("#q").value || "Panini grammar computation"), "_blank", "noopener"),
+    online: async () => {
+      const box = $("#found");
+      box.textContent = "Searching…";
+      try {
+        const r = await fetch("https://api.openalex.org/works?per-page=8&search=" + encodeURIComponent($("#q").value || "Panini grammar computation"));
+        if (!r.ok) throw new Error(r.status);
+        const j = await r.json();
+        box.innerHTML = "<p><b>Online results (not reviewed):</b></p>" + (j.results.map(w => card(w.display_name || "Untitled", String(w.publication_year || ""), w.doi || w.id)).join("") || "<p>Nothing found.</p>");
+      } catch (e) { box.textContent = "Online search is not available. Use the Google Scholar button."; }
+    }
+  };
+  root.addEventListener("click", e => { const a = e.target.dataset?.a; if (a) actions[a](); });
+  addEventListener("keydown", e => { if (e.key === "Escape") panel.hidden = true; });
+
+  const open = () => { panel.hidden = false; };
+  const icon = s => `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 10a1.5 1.5 0 0 0 1.4 2h11.2a1.5 1.5 0 0 0 1.4-2L14 9V3M8 15h8"/></svg>`;
+  function add() {
+    for (const [sel, cls, size, label] of [["#icons", "dico", 34, true], ["#start .pgrid", "ptile", 28, true], ["#tcenter", "tb", 22, false]]) {
+      const box = document.querySelector(sel);
+      if (!box || !box.children.length || box.querySelector("[data-pb]")) continue;
+      const b = document.createElement("button");
+      b.className = cls;
+      b.dataset.pb = "1";
+      b.title = "Test Bench";
+      b.setAttribute("aria-label", "Test Bench");
+      b.innerHTML = icon(size) + (label ? "<span>Test Bench</span>" : "");
+      b.onclick = () => { document.getElementById("start").hidden = true; open(); };
+      cls === "ptile" ? box.prepend(b) : box.append(b);
+    }
+  }
+  new MutationObserver(add).observe(document.body, { childList: true, subtree: true });
+  add();
+  const desk = document.getElementById("desk");
+  if (desk) new MutationObserver(() => { if (desk.hidden) panel.hidden = true; }).observe(desk, { attributes: true, attributeFilter: ["hidden"] });
 })();
 </script>
 </body>
